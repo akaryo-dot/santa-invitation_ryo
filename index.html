@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>サンタクロースからの招待状</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js (3D Santa & Reindeer Route Engine) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: radial-gradient(circle at top, #0f3631 0%, #07161e 65%, #03090e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 1.2s ease;
+    }
+
+    body.night-illumination-mode {
+      background: radial-gradient(circle at 50% 15%, #3b0764 0%, #1e1b4b 45%, #090d16 100%);
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
+    }
+
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fef9c3 0%, #facc15 45%, #ca8a04 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-emboss-title {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 38%, #eab308 72%, #a16207 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(250, 204, 21, 0.45)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
+    }
+
+    .card-christmas {
+      background: linear-gradient(160deg, rgba(16, 46, 42, 0.93) 0%, rgba(10, 26, 34, 0.96) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(250, 204, 21, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    body.night-illumination-mode .card-christmas {
+      background: linear-gradient(160deg, rgba(30, 27, 75, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1.5px solid rgba(244, 114, 182, 0.6);
+      box-shadow: 0 10px 35px -5px rgba(168, 85, 247, 0.4), inset 0 0 25px rgba(250, 204, 21, 0.14);
+    }
+
+    .santa-room-card {
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 45%, #422006 100%);
+      border: 2px solid #facc15;
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.45);
+      animation: pulseGlow 3s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); }
+      100% { box-shadow: 0 0 40px rgba(250, 204, 21, 0.85); }
+    }
+
+    /* =====================================================================
+       1. CHRISTMAS COVER SCREEN
+       ===================================================================== */
+    #christmas-cover-screen {
+      background: radial-gradient(circle at 50% 25%, #163d35 0%, #091c26 55%, #040b12 100%);
+      transition: opacity 0.6s ease;
+    }
+
+    @keyframes ornamentSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .animate-sway {
+      transform-origin: top center;
+      animation: ornamentSway 3.4s ease-in-out infinite;
+    }
+    .animate-sway-slow {
+      transform-origin: top center;
+      animation: ornamentSway 4.3s ease-in-out infinite reverse;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .animate-twinkle {
+      animation: starTwinkle 2.2s ease-in-out infinite;
+    }
+
+    @keyframes tapPulse {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.45); }
+      50% { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 34px rgba(250, 204, 21, 0.95); }
+    }
+    .animate-tap-prompt {
+      animation: tapPulse 2.1s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       2. FULL-SCREEN WHITEOUT PROLOGUE OVERLAY (6-SECOND SLOW FADE-IN)
+       ===================================================================== */
+    #opening-overlay {
+      background-color: #ffffff;
+      transition: opacity 0.9s ease-in-out, background-color 6s ease-in-out;
+    }
+
+    #opening-overlay.emerging-bg {
+      background-color: #07131e;
+    }
+
+    #opening-overlay.fade-out-to-app {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .whiteout-message-shell {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 6s ease-in-out, transform 6s ease-out;
+    }
+
+    .whiteout-message-shell.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .full-parchment-sheet {
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255, 253, 245, 0.98) 0%, rgba(250, 238, 212, 0.96) 60%, rgba(235, 213, 170, 0.95) 100%);
+      color: #2b180a;
+      border: 1.5px solid rgba(180, 138, 62, 0.55);
+      box-shadow:
+        0 20px 55px rgba(180, 138, 62, 0.25),
+        0 0 60px rgba(250, 204, 21, 0.28),
+        inset 0 0 40px rgba(161, 114, 48, 0.16);
+    }
+
+    @keyframes pageSoftSwap {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-page-soft-swap {
+      animation: pageSoftSwap 0.55s ease-out forwards;
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px) rotate(-1deg); }
+      30% { transform: translateX(10px) rotate(1deg); }
+      45% { transform: translateX(-8px); }
+      60% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .animate-shake {
+      animation: shakeError 0.55s cubic-bezier(.36,.07,.19,.97) both;
+      border-color: #fb7185 !important;
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.5) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.45s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #facc15;
+      border: 2px solid #0f172a;
+      margin-top: -8px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+    }
+  </style>
+</head>
+<body class="relative pb-24">
+  <!-- Snow & Golden Stardust Background Canvas -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- =====================================================================
+       1. CHRISTMAS COVER SCREEN (INITIAL LANDING PAGE)
+       ===================================================================== -->
+  <div id="christmas-cover-screen" onclick="openInvitationFromCover()"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-between px-5 py-8 overflow-hidden cursor-pointer select-none">
+
+    <!-- Hanging Ornaments Garland at Top -->
+    <div class="w-full max-w-lg flex justify-around items-start pointer-events-none -mt-8">
+      <div class="flex flex-col items-center animate-sway">
+        <div class="w-0.5 h-12 bg-amber-300/70"></div>
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-400 via-red-600 to-rose-900 border border-amber-200/80 shadow-[0_0_15px_rgba(244,63,94,0.8)] flex items-center justify-center text-[10px]">✨</div>
+      </div>
+      <div class="flex flex-col items-center animate-sway-slow">
+        <div class="w-0.5 h-20 bg-amber-300/70"></div>
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-700 border border-yellow-100 shadow-[0_0_18px_rgba(250,204,21,0.9)] flex items-center justify-center text-xs">❄️</div>
+      </div>
+      <div class="flex flex-col items-center animate-sway">
+        <div class="w-0.5 h-10 bg-amber-300/70"></div>
+        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-300 via-emerald-600 to-emerald-950 border border-amber-200/80 shadow-[0_0_15px_rgba(16,185,129,0.75)]"></div>
+      </div>
+      <div class="flex flex-col items-center animate-sway-slow">
+        <div class="w-0.5 h-16 bg-amber-300/70"></div>
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-300 via-blue-600 to-indigo-950 border border-amber-200/80 shadow-[0_0_15px_rgba(56,189,248,0.8)] flex items-center justify-center text-[10px]">⭐</div>
+      </div>
+    </div>
+
+    <!-- Center Showcase: Glowing Christmas Tree, Ornaments, Presents & Gold Title -->
+    <div class="relative w-full max-w-md flex flex-col items-center text-center my-auto space-y-5">
+      <div class="absolute inset-0 -z-10 mx-auto w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/80 border border-amber-400/60 text-amber-200 text-xs font-bold tracking-widest shadow-lg">
+        <span>🎄</span>
+        <span>SPECIAL CHRISTMAS SECRET</span>
+        <span>🎄</span>
+      </div>
+
+      <!-- Illustrated SVG Christmas Tree with Ornaments & Presents -->
+      <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+        <span class="absolute top-3 left-6 text-xl animate-twinkle">✨</span>
+        <span class="absolute top-8 right-5 text-lg animate-twinkle" style="animation-delay: 0.7s;">🌟</span>
+        <span class="absolute bottom-14 left-3 text-lg animate-twinkle" style="animation-delay: 1.2s;">❄️</span>
+        <span class="absolute bottom-16 right-4 text-xl animate-twinkle" style="animation-delay: 0.4s;">✨</span>
+
+        <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-[0_12px_25px_rgba(0,0,0,0.75)]">
+          <defs>
+            <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+            <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#022c22"/>
+            </linearGradient>
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="65%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </radialGradient>
+          </defs>
+
+          <ellipse cx="130" cy="236" rx="108" ry="18" fill="#e2e8f0" opacity="0.92"/>
+          <ellipse cx="130" cy="234" rx="95" ry="13" fill="#ffffff"/>
+
+          <rect x="115" y="192" width="30" height="36" rx="4" fill="#5c2d16"/>
+
+          <polygon points="130,88 52,198 208,198" fill="url(#treeGrad2)"/>
+          <polygon points="130,58 66,154 194,154" fill="url(#treeGrad1)"/>
+          <polygon points="130,32 82,112 178,112" fill="url(#treeGrad1)"/>
+
+          <path d="M 96 98 Q 130 116 164 98" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 78 140 Q 130 164 182 140" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 62 182 Q 130 208 198 182" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+
+          <polygon points="130,8 136,22 151,23 140,33 143,48 130,40 117,48 120,33 109,23 124,22" fill="url(#starGlow)"/>
+
+          <circle cx="114" cy="86" r="6" fill="#f43f5e"/>
+          <circle cx="146" cy="92" r="5.5" fill="#38bdf8"/>
+          <circle cx="130" cy="122" r="7" fill="#facc15"/>
+          <circle cx="98" cy="134" r="6.5" fill="#f472b6"/>
+          <circle cx="162" cy="132" r="6.5" fill="#fb923c"/>
+          <circle cx="84" cy="174" r="7.5" fill="#ef4444"/>
+          <circle cx="116" cy="168" r="7" fill="#38bdf8"/>
+          <circle cx="148" cy="172" r="7.5" fill="#facc15"/>
+          <circle cx="176" cy="176" r="7" fill="#e879f9"/>
+
+          <!-- Gift Box Left -->
+          <rect x="44" y="198" width="44" height="36" rx="5" fill="#e11d48"/>
+          <rect x="62" y="198" width="8" height="36" fill="#fde047"/>
+          <rect x="44" y="212" width="44" height="8" fill="#fde047"/>
+          <circle cx="62" cy="196" r="5" fill="#fde047"/>
+          <circle cx="70" cy="196" r="5" fill="#fde047"/>
+
+          <!-- Gift Box Right -->
+          <rect x="168" y="194" width="48" height="40" rx="5" fill="#0284c7"/>
+          <rect x="188" y="194" width="8" height="40" fill="#f472b6"/>
+          <rect x="168" y="210" width="48" height="8" fill="#f472b6"/>
+          <circle cx="188" cy="192" r="5.5" fill="#f472b6"/>
+          <circle cx="196" cy="192" r="5.5" fill="#f472b6"/>
+
+          <!-- Small Gift Box Front -->
+          <rect x="142" y="210" width="32" height="26" rx="4" fill="#f59e0b"/>
+          <rect x="155" y="210" width="6" height="26" fill="#dc2626"/>
+          <rect x="142" y="220" width="32" height="6" fill="#dc2626"/>
+        </svg>
+      </div>
+
+      <!-- Main Cover Title -->
+      <div class="space-y-2 px-2">
+        <p class="text-xs sm:text-sm font-bold text-emerald-200 tracking-wider">
+          りおちゃん・りょうくん・えりちゃんへ
+        </p>
+        <h1 class="font-mincho text-3xl sm:text-4xl font-extrabold gold-emboss-title tracking-wide leading-tight">
+          サンタクロースからの<br>招待状
+        </h1>
+      </div>
+    </div>
+
+    <!-- Bottom Pulsing "Tap Here" Prompt -->
+    <div class="w-full max-w-xs pb-4 text-center">
+      <button type="button"
+        class="animate-tap-prompt w-full py-4 px-6 rounded-full bg-gradient-to-r from-red-700 via-rose-600 to-amber-600 border-2 border-yellow-300 text-yellow-100 font-extrabold text-base sm:text-lg tracking-widest shadow-2xl">
+        ✨ タップしてね ✨
+      </button>
+      <p class="text-[11px] text-amber-200/75 mt-2.5">
+        画面のどこをタップしてもひらきます
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. FULL-SCREEN WHITEOUT PROLOGUE OVERLAY (6-SECOND SLOW FADE-IN)
+       ===================================================================== -->
+  <div id="opening-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div id="opening-whiteout-container" class="whiteout-message-shell w-full max-w-lg my-auto">
+      <!-- Populated by renderWhiteoutOpening() -->
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APP WRAPPER (COMPLETELY HIDDEN UNTIL PROLOGUE FINISHES)
+       ===================================================================== -->
+  <div id="main-app-wrapper" style="display: none;">
+
+    <!-- Admin Control Panel (Hidden on production unless ?admin=1 or 7 taps) -->
+    <div id="admin-panel-wrapper" class="hidden relative z-40 bg-slate-900/95 border-b-2 border-amber-400/70 text-xs shadow-2xl">
+      <div class="max-w-lg mx-auto px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>
+            <span>管理者パネル</span>
+          </span>
+          <span id="gas-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600">
+            📡 ローカル動作
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="hideAdminPanelCompletely()" class="px-2 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-rose-100 border border-rose-400/50 font-bold text-[11px] transition">
+            ✕ 隠す
+          </button>
+          <button onclick="toggleAdminBody()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 font-bold transition">
+            <i id="sim-chevron" class="fa-solid fa-chevron-up"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-panel-body" class="max-w-lg mx-auto px-3 pb-3 pt-1 border-t border-slate-800 space-y-2.5">
+        <!-- Route Distance Simulation Slider (0% - 100%) -->
+        <div class="bg-slate-800/90 p-2.5 rounded-xl border border-amber-400/40 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-amber-300 font-bold">
+              🛷 第1章ロック画面GPSテスト移動（岡崎 → エクシブ琵琶湖 約105km）
+            </span>
+            <span id="sim-progress-label" class="font-mono font-bold text-emerald-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-700">
+              実測GPSモード
+            </span>
+          </div>
+          <input id="sim-progress-slider" type="range" min="0" max="100" value="0"
+            oninput="onSimSliderInput(this.value)" onchange="pushRemoteProgress(this.value)" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>0% 岡崎出発</span>
+            <span>20kmごとにプレゼント出現</span>
+            <span>100% 到着（自動解除）</span>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="disableSimOverride()" class="text-[10px] text-sky-300 underline">
+              実測GPSモードに戻す
+            </button>
+          </div>
+        </div>
+
+        <!-- Force Chapter Unlock Controls -->
+        <div class="bg-slate-800/90 p-2.5 rounded-xl border border-emerald-500/40 space-y-2">
+          <div class="text-emerald-300 font-bold">
+            <i class="fa-solid fa-key mr-1"></i>各章の封印解除（強制オープン）
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="remoteUnlockChapter(0)" id="remote-btn-0" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-amber-200">MISSION 0</div>
+              <div class="text-[9px] text-slate-400">出発クイズ</div>
+            </button>
+            <button onclick="remoteUnlockChapter(1)" id="remote-btn-1" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-amber-200">第1章</div>
+              <div class="text-[9px] text-slate-400">エクシブ琵琶湖</div>
+            </button>
+            <button onclick="remoteUnlockChapter(2)" id="remote-btn-2" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-amber-200">第2章</div>
+              <div class="text-[9px] text-slate-400">炎のディナー</div>
+            </button>
+            <button onclick="remoteUnlockChapter(3)" id="remote-btn-3" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-amber-200">第3章</div>
+              <div class="text-[9px] text-slate-400">夜の冒険</div>
+            </button>
+            <button onclick="remoteUnlockChapter(4)" id="remote-btn-4" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-amber-200">第4章</div>
+              <div class="text-[9px] text-slate-400">朝のミッション</div>
+            </button>
+            <button onclick="remoteUnlockChapter(5)" id="remote-btn-5" class="bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition">
+              <div class="font-bold text-pink-200">最終章</div>
+              <div class="text-[9px] text-slate-400">サンタ認定証</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional GAS URL & Reset -->
+        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-700 space-y-1.5">
+          <div class="flex gap-1.5">
+            <input id="admin-gas-url-input" type="url" placeholder="GASウェブアプリURL（空欄でも単体動作OK）"
+              class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] focus:outline-none focus:border-sky-400" />
+            <button onclick="saveGasUrlFromAdmin()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] shrink-0">
+              保存
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="showResetConfirm()" class="w-full bg-rose-900/80 hover:bg-rose-800 text-rose-200 font-bold py-1.5 px-3 rounded-lg border border-rose-500/50 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>初期状態（表紙画面）へ完全リセット
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN APP CONTENT CONTAINER
+         ===================================================================== -->
+    <div class="relative z-10 max-w-lg mx-auto px-4 pt-5">
+
+      <!-- Top Secret Rule Banner + Replay Message Button -->
+      <div class="bg-rose-950/85 border border-rose-400/60 rounded-2xl px-3.5 py-2.5 mb-4 shadow-lg space-y-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-400 flex items-center justify-center shrink-0 text-rose-300">
+            <i class="fa-solid fa-user-secret"></i>
+          </div>
+          <div class="text-[11px] text-rose-100 leading-snug">
+            <span class="font-bold text-amber-300">【仲良しの3人とサンタだけの秘密の約束】</span><br>
+            この秘密の招待状が届いたこと、宝石を集めたことは<strong>りょうくん・りおちゃん・えりちゃん</strong>、そしてサンタだけの秘密！他の人には絶対に内緒にしよう！
+          </div>
+        </div>
+        <div class="pt-1 border-t border-rose-400/25 flex justify-between items-center gap-2">
+          <button onclick="replayCoverScreen()"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold transition">
+            <span>🎄</span> 表紙へもどる
+          </button>
+          <button onclick="replayWhiteoutOpening()"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold transition">
+            <span>📖</span> サンタからのメッセージをもういちど読む
+          </button>
+        </div>
+      </div>
+
+      <!-- Header Title (Tap 7 times rapidly to open Admin Panel) -->
+      <header class="text-center mb-4 select-none">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs tracking-widest mb-1.5">
+          <i class="fa-solid fa-snowflake mr-1 text-amber-300"></i>
+          SECRET CHRISTMAS INVITATION
+          <i class="fa-solid fa-snowflake ml-1 text-amber-300"></i>
+        </div>
+        <h1 id="app-main-title" onclick="handleTitleTap()" class="font-mincho text-2xl sm:text-3xl font-extrabold text-gold-gradient tracking-wide leading-snug cursor-pointer">
+          サンタクロースからの<br>招待状
+        </h1>
+        <p class="text-xs text-emerald-200/90 mt-1 font-medium">
+          For <span class="text-amber-200 font-bold">りおちゃん</span>・<span class="text-amber-200 font-bold">りょうくん</span>・<span class="text-amber-200 font-bold">えりちゃん</span>
+        </p>
+      </header>
+
+      <!-- Holy Gems Status Bar (6 Sacred Gems) -->
+      <div class="card-christmas rounded-2xl p-3.5 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-gem text-amber-400"></i>
+            集めた「聖なる宝石」
+          </span>
+          <span id="gem-counter-text" class="text-xs font-bold text-emerald-300">0 / 6</span>
+        </div>
+        <div id="gem-slots" class="grid grid-cols-6 gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Stage Tabs (MISSION 0 + 第1章〜最終章 = 6 Steps) -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-1">
+          <span><i class="fa-solid fa-scroll mr-1 text-amber-400"></i>ミッションをえらぶ</span>
+          <span class="text-amber-200/80">全6ステップ（出発クイズ〜認定証）</span>
+        </div>
+        <div id="stage-tabs" class="grid grid-cols-6 gap-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Active Stage Content (Chapter 1 Lock Screen renders the GPS 3D Santa Game!) -->
+      <main id="stage-content-area" class="fade-in">
+        <!-- Populated dynamically -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALS (Checkpoint Gift Mini-Riddle / Wrong-Answer / Reset)
+       ===================================================================== -->
+  <div id="gift-riddle-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div id="gift-riddle-card" class="bg-slate-900 rounded-3xl max-w-sm w-full p-5 sm:p-6 border-2 border-amber-400 text-center space-y-3.5 shadow-2xl fade-in">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <div id="wrong-answer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 border-2 border-rose-400 text-center space-y-4 shadow-2xl fade-in">
+      <div id="wrong-character-emoji" class="text-5xl animate-float">🦌💦</div>
+      <div class="inline-block px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold">
+        おっとっと！サンタの小人からのメッセージ
+      </div>
+      <h3 id="wrong-reaction-title" class="text-lg font-extrabold text-amber-200">
+        トナカイが首をかしげているよ！
+      </h3>
+      <p id="wrong-reaction-body" class="text-xs text-slate-200 leading-relaxed bg-slate-950/80 p-3.5 rounded-2xl border border-slate-700">
+        ちがう呪文みたい！りょうくんやえりちゃんと相談して、もういちど考えてみよう！
+      </p>
+      <button onclick="closeWrongModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold shadow-lg active:scale-95 transition">
+        もういちど挑戦する！
+      </button>
+    </div>
+  </div>
+
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-rose-500/60 text-center">
+      <div class="text-3xl text-rose-400 mb-2"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 class="text-lg font-bold text-white mb-2">初期状態へリセットしますか？</h3>
+      <p class="text-xs text-slate-300 mb-5 leading-relaxed">
+        保存された進行状況や入力データをすべて消去し、最初の「クリスマス表紙画面」に戻します。
+      </p>
+      <div class="flex gap-3">
+        <button onclick="closeResetConfirm()" class="flex-1 py-2.5 rounded-xl bg-slate-700 text-slate-200 font-bold">
+          キャンセル
+        </button>
+        <button onclick="executeReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900/95 border border-amber-400 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl items-center gap-2 whitespace-nowrap">
+    <i id="toast-icon" class="fa-solid fa-sparkles text-amber-400"></i>
+    <span id="toast-message">メッセージ</span>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (JavaScript)
+       ===================================================================== -->
+  <script>
+    // =======================================================================
+    // ★ OPTIONAL GOOGLE APPS SCRIPT (GAS) WEB APP URL
+    // =======================================================================
+    const GAS_WEB_APP_URL = "";
+
+    // -----------------------------------------------------------------------
+    // 1. COVER SCREEN -> PURE WHITE 6-SECOND PROLOGUE -> MAIN APP FLOW
+    // -----------------------------------------------------------------------
+    let isCoverTransitioning = false;
+
+    function showMainAppWrapper() {
+      const mainWrap = document.getElementById("main-app-wrapper");
+      if (mainWrap) mainWrap.style.display = "block";
+    }
+
+    function hideMainAppWrapper() {
+      const mainWrap = document.getElementById("main-app-wrapper");
+      if (mainWrap) mainWrap.style.display = "none";
+    }
+
+    function showChristmasCoverScreen() {
+      isCoverTransitioning = false;
+      hideMainAppWrapper();
+
+      const cover = document.getElementById("christmas-cover-screen");
+      const overlay = document.getElementById("opening-overlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex", "emerging-bg", "fade-out-to-app");
+      }
+      if (cover) {
+        cover.classList.remove("hidden");
+        cover.style.opacity = "1";
+        cover.classList.add("flex");
+      }
+    }
+
+    function openInvitationFromCover() {
+      if (isCoverTransitioning) return;
+      isCoverTransitioning = true;
+
+      hideMainAppWrapper();
+      openingPageIdx = 0;
+
+      const overlay = document.getElementById("opening-overlay");
+      const container = document.getElementById("opening-whiteout-container");
+      const cover = document.getElementById("christmas-cover-screen");
+
+      if (overlay && container) {
+        overlay.classList.remove("hidden", "fade-out-to-app", "emerging-bg");
+        overlay.classList.add("flex");
+        overlay.style.opacity = "0";
+        overlay.style.backgroundColor = "#ffffff";
+
+        container.classList.remove("revealed");
+        renderWhiteoutOpening(true);
+
+        requestAnimationFrame(() => {
+          overlay.style.transition = "opacity 0.55s ease-in-out";
+          overlay.style.opacity = "1";
+        });
+
+        setTimeout(() => {
+          if (cover) {
+            cover.classList.add("hidden");
+            cover.classList.remove("flex");
+          }
+          overlay.style.transition = "opacity 0.9s ease-in-out, background-color 6s ease-in-out";
+          requestAnimationFrame(() => {
+            overlay.classList.add("emerging-bg");
+            container.classList.add("revealed");
+          });
+        }, 560);
+      }
+    }
+
+    function replayCoverScreen() {
+      showChristmasCoverScreen();
+    }
+
+    const OPENING_PAGES = [
+      {
+        chapter: "PROLOGUE I",
+        heading: "なぜ、この招待状が届いたの？",
+        icon: "✨",
+        body: `毎年クリスマスの夜、世界中の子供たちにプレゼントを届けるサンタクロース。<br><br>
+        でも今年のクリスマスは、サンタにとって100年に1度の<strong>「大ピンチ」</strong>が訪れていました。<br>
+        みんなに笑顔を届けるための<strong>「クリスマスの星の光」</strong>が弱まってしまい、このままでは世界中の空を飛ぶ魔法の力が足りなくなってしまうのです！`
+      },
+      {
+        chapter: "PROLOGUE II",
+        heading: "どうして3人が選ばれたの？",
+        icon: "🎄",
+        body: `そこでサンタは、日本中の空から<strong>「いつも楽しそうに過ごしている仲良しの3人」</strong>を探しました。<br><br>
+        そして見つけたのが、<strong>りおちゃん・りょうくん・えりちゃん</strong>の3人！<br>
+        「この3人の笑顔と絆の力があれば、きっと魔法の光を復活させられるはず！」——そう信じたサンタから、<strong>秘密の招待状</strong>が届いたのです。`
+      },
+      {
+        chapter: "PROLOGUE III",
+        heading: "どうして宝石を集めるの？",
+        icon: "💎",
+        body: `クリスマスの星の光を復活させるには、日本のどこかに散らばってしまった<strong>『聖なる宝石』</strong>を集めなければなりません。<br><br>
+        道中で空から落ちたプレゼントボックスを見つけてミニクイズを解いたり、旅のミッションをクリアしたりすると<strong>「聖なる宝石」</strong>が輝くよ！<br>
+        宝石がすべてそろうと魔法の扉が開き、サンタからの特別なプレゼントが手に入るのです！`
+      },
+      {
+        chapter: "PROLOGUE IV",
+        heading: "りょうくんの携帯に秘密の案内アプリを仕込んだよ！",
+        icon: "🛷",
+        body: `まずは出発の車の中で<strong>2つの暗号クイズ</strong>を解いて、きみたちが目指す都道府県と湖を突き止めよう！<br><br>
+        さらに、サンタは<strong>りょうくんの携帯に目的地までの案内アプリ</strong>をこっそり仕込んでおいたよ！りおちゃんはこのアプリを見ながら、<strong>サンタクロースの進む距離を見て「あとどれくらいで到着するのか」</strong>予想してみよう！`
+      },
+      {
+        chapter: "PROLOGUE V",
+        heading: "仲良しの3人とサンタだけの秘密",
+        icon: "🤫",
+        body: `このミッションは、クリスマスの星の光を守るための大切なプロジェクト。<br><br>
+        だから、この秘密の招待状が届いたことも、宝石を集めることも、<strong>りおちゃん・りょうくん・えりちゃんとサンタだけの秘密</strong>だよ！<br>
+        さあ、3人で力を合わせて出発しよう！`
+      }
+    ];
+
+    let openingPageIdx = 0;
+
+    function startWhiteoutOpening() {
+      openingPageIdx = 0;
+      hideMainAppWrapper();
+
+      const overlay = document.getElementById("opening-overlay");
+      const container = document.getElementById("opening-whiteout-container");
+      if (!overlay || !container) return;
+
+      overlay.classList.remove("hidden", "fade-out-to-app", "emerging-bg");
+      overlay.classList.add("flex");
+      overlay.style.opacity = "1";
+      overlay.style.backgroundColor = "#ffffff";
+
+      container.classList.remove("revealed");
+      void container.offsetWidth;
+      renderWhiteoutOpening(true);
+
+      requestAnimationFrame(() => {
+        overlay.classList.add("emerging-bg");
+        container.classList.add("revealed");
+      });
+    }
+
+    function renderWhiteoutOpening(isInitial6s = false) {
+      const container = document.getElementById("opening-whiteout-container");
+      if (!container) return;
+
+      const page = OPENING_PAGES[openingPageIdx];
+      const isFirst = openingPageIdx === 0;
+      const isLast = openingPageIdx === OPENING_PAGES.length - 1;
+
+      const dotsHTML = OPENING_PAGES.map((_, idx) => `
+        <span class="inline-block h-2 rounded-full transition-all duration-300 ${
+          idx === openingPageIdx ? "w-6 bg-amber-600" : "w-2 bg-amber-900/25"
+        }"></span>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="full-parchment-sheet rounded-3xl p-6 sm:p-8 flex flex-col justify-between min-h-[430px] sm:min-h-[460px] ${
+          isInitial6s ? "" : "animate-page-soft-swap"
+        }">
+          <div>
+            <div class="flex items-center justify-between border-b border-amber-900/20 pb-3 mb-5">
+              <span class="text-[11px] font-extrabold tracking-widest text-amber-900/75 uppercase">
+                ${page.chapter}
+              </span>
+              <span class="text-xs font-bold text-amber-900/70">
+                ${openingPageIdx + 1} / ${OPENING_PAGES.length} ページ
+              </span>
+            </div>
+
+            <div class="text-center mb-5">
+              <div class="text-4xl mb-2">${page.icon}</div>
+              <h2 class="font-mincho text-xl sm:text-2xl font-extrabold text-amber-950 leading-snug">
+                ${page.heading}
+              </h2>
+            </div>
+
+            <div class="text-sm sm:text-base leading-relaxed text-amber-950/95 font-medium space-y-2">
+              ${page.body}
+            </div>
+          </div>
+
+          <div class="pt-6 mt-5 border-t border-amber-900/20 space-y-4">
+            <div class="flex items-center justify-center gap-2">
+              ${dotsHTML}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              ${!isFirst ? `
+                <button onclick="prevWhiteoutPage()"
+                  class="px-4 py-3.5 rounded-xl bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 font-bold text-xs sm:text-sm transition active:scale-95">
+                  ← もどる
+                </button>
+              ` : ''}
+
+              ${!isLast ? `
+                <button onclick="nextWhiteoutPage()"
+                  class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 text-amber-50 font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 active:scale-95 transition">
+                  つぎのページへ →
+                </button>
+              ` : `
+                <button onclick="finishWhiteoutOpening()"
+                  class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 text-white font-extrabold text-sm sm:text-base shadow-[0_0_20px_rgba(225,29,72,0.45)] hover:brightness-110 active:scale-95 transition">
+                  ✨ 冒険をはじめる！
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextWhiteoutPage() {
+      if (openingPageIdx < OPENING_PAGES.length - 1) {
+        openingPageIdx++;
+        renderWhiteoutOpening(false);
+      }
+    }
+
+    function prevWhiteoutPage() {
+      if (openingPageIdx > 0) {
+        openingPageIdx--;
+        renderWhiteoutOpening(false);
+      }
+    }
+
+    function finishWhiteoutOpening() {
+      appState.prologueDone = true;
+      saveState();
+
+      showMainAppWrapper();
+      renderAll();
+
+      const overlay = document.getElementById("opening-overlay");
+      if (overlay) {
+        overlay.classList.add("fade-out-to-app");
+        setTimeout(() => {
+          overlay.classList.add("hidden");
+          overlay.classList.remove("flex", "fade-out-to-app", "emerging-bg");
+        }, 900);
+      }
+      triggerSparkles();
+      showToast("🎅 さあ、まずは最初の暗号クイズに挑戦しよう！", "fa-wand-sparkles");
+    }
+
+    function replayWhiteoutOpening() {
+      const cover = document.getElementById("christmas-cover-screen");
+      if (cover) {
+        cover.classList.add("hidden");
+        cover.classList.remove("flex");
+      }
+      startWhiteoutOpening();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. GPS ROUTE TO XIV LAKE BIWA (エクシブ琵琶湖) & 20KM GIFT MINI-GAME
+    // -----------------------------------------------------------------------
+    const ROUTE_START_OKAZAKI = { lat: 34.9547, lng: 137.1745 };
+    const ROUTE_GOAL_XIV_BIWAKO = { lat: 35.3023, lng: 136.2654 }; // エクシブ琵琶湖（滋賀県米原市磯）
+    const TOTAL_ROUTE_KM = 105; // 岡崎市〜エクシブ琵琶湖 約105km
+
+    const CHECKPOINT_GIFTS = [
+      {
+        id: "cp20",
+        km: 20,
+        requiredPct: 18,
+        title: "20km地点の赤い箱",
+        icon: "🎁",
+        laneX: -1.3,
+        riddle: "サンタクロースのそりを引いている動物はどれかな？",
+        choices: ["A. トナカイ", "B. カンガルー", "C. ペンギン"],
+        answerIndex: 0,
+        trivia: "大正解！トナカイのひづめは雪の上でもすべらない特別なつくりになっているんだよ！"
+      },
+      {
+        id: "cp40",
+        km: 40,
+        requiredPct: 37,
+        title: "40km地点の青い箱",
+        icon: "🎀",
+        laneX: 1.3,
+        riddle: "クリスマスツリーの一番上に飾ることが多いものはなあに？",
+        choices: ["A. おにぎり", "B. 大きな星", "C. 長ぐつ"],
+        answerIndex: 1,
+        trivia: "ピンポーン！ツリーのてっぺんの星は『希望の星』といって、サンタが迷わないための目印なんだ！"
+      },
+      {
+        id: "cp60",
+        km: 60,
+        requiredPct: 56,
+        title: "60km中間地点の金箱",
+        icon: "🌟",
+        laneX: -1.1,
+        riddle: "半分以上走ったよ！サンタが大好きな『赤鼻のトナカイ』の名前は？",
+        choices: ["A. ルドルフ", "B. ポチ", "C. ピカチュウ"],
+        answerIndex: 0,
+        trivia: "すごい！真っ赤なお鼻のルドルフは、暗い夜道でもピカッと光って先頭を走ってくれるんだ！"
+      },
+      {
+        id: "cp80",
+        km: 80,
+        requiredPct: 75,
+        title: "80km地点の緑の箱",
+        icon: "🎄",
+        laneX: 1.2,
+        riddle: "サンタクロースが住んでいると言われている寒い地方はどこかな？",
+        choices: ["A. フィンランドのラップランド", "B. ハワイのビーチ", "C. サハラさばく"],
+        answerIndex: 0,
+        trivia: "大正解！北極圏に近いフィンランドには、本物の『サンタクロース村』があるんだよ！"
+      },
+      {
+        id: "cp100",
+        km: 100,
+        requiredPct: 92,
+        title: "100kmゴール直前の虹箱",
+        icon: "👑",
+        laneX: 0.0,
+        riddle: "もうすぐひみつのしろに到着！ここまで一緒に旅した仲良しの3人の合言葉は？",
+        choices: ["A. 3人とサンタだけの秘密！", "B. みんなに言いふらす！", "C. 忘れた！"],
+        answerIndex: 0,
+        trivia: "パーフェクト！道中のプレゼントボックスを全部集めたね！まもなく封印が解けるよ！"
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. STAGES DATA (MISSION 0 + 第1章〜最終章 = 6 STEPS)
+    // -----------------------------------------------------------------------
+    const STAGES = [
+      {
+        id: 0,
+        tabLabel: "出発クイズ",
+        dayLabel: "12月11日（1日目・出発の車内）",
+        title: "MISSION 0：消えた目的地の暗号を解け！",
+        unlockTime: "2026-12-11T13:00:00",
+        gemName: "旅立ちの宝石",
+        gemIcon: "fa-compass",
+        gemColor: "text-amber-300",
+        story: `サンタが用意した魔法の地図は、まだ霧に包まれているよ！<br>
+        <strong>「これからきみたちが目指す場所はどこなのか？」</strong>——出発の車の中で2つの推理クイズを、3人で相談して解き明かそう！`,
+        missionType: "destination_quiz",
+        questionTitle: "🧭 目的地推理クイズ（全2問）",
+        questionBody: `第1問（県名）と第2問（湖の名前）の両方に正解すると、1つ目の「聖なる宝石」が手に入るよ！`,
+        clearMessage: "大正解！！目指す目的地は『滋賀県・琵琶湖』だ！次は「第1章」を開いて、GPS連動の3Dサンタ・ナビで道中のプレゼントを集めながら進もう！"
+      },
+      {
+        id: 1,
+        tabLabel: "第1章",
+        dayLabel: "12月11日（1日目・到着ミッション）",
+        title: "第1章：エクシブ琵琶湖 とうちゃく！",
+        unlockTime: "2026-12-11T15:30:00",
+        gemName: "白銀の宝石",
+        gemIcon: "fa-snowflake",
+        gemColor: "text-sky-300",
+        story: `3Dナビに導かれて、琵琶湖のほとりにそびえる白亜の宮殿<strong>「エクシブ琵琶湖」</strong>へ到着したね！<br>
+        ここはサンタクロースが日本に来たときに滞在する特別なベースキャンプなんだ。<br>
+        到着の合言葉を入力して、ベースキャンプの封印を解除しよう！`,
+        missionType: "text",
+        questionTitle: "🏰 ベースキャンプ到着ミッション",
+        questionBody: `ホテルの入口やロビーで見つけた<strong>「クリスマスらしいもの」</strong>（例：ツリー、トナカイ、あか、サンタ など）を入力しよう！`,
+        placeholder: "例：ツリー、トナカイ、あか など",
+        validAnswers: ["ツリー", "つりー", "クリスマスツリー", "トナカイ", "となかい", "あか", "赤", "サンタ", "さんた", "リース", "星", "ほし", "到着", "とうちゃく"],
+        clearMessage: "封印解除！2つ目の『聖なる宝石』を手に入れ、エクシブ琵琶湖へチェックイン完了！"
+      },
+      {
+        id: 2,
+        tabLabel: "第2章",
+        dayLabel: "12月11日（1日目・17:30〜）",
+        title: "第2章：炎のごちそうディナー",
+        unlockTime: "2026-12-11T17:30:00",
+        gemName: "情熱の宝石",
+        gemIcon: "fa-fire-flame-curved",
+        gemColor: "text-rose-400",
+        story: `エクシブ琵琶湖での特別な<strong>「炎のごちそうディナー」</strong>！<br>
+        サンタクロースも「どんなごちそうを食べたか知りたい！」と楽しみにしているみたい。<br>
+        <strong>グルメレポーターになったつもりで、3つの質問に答えてみよう！</strong>`,
+        missionType: "gourmet_report",
+        questionTitle: "🔥 3ステップ食レポ・ミッション",
+        questionBody: `「一番おいしかった料理」「どんな味だった？」「星いくつ？」の3つを入力すると、最終章の認定証にも記録されるよ！`,
+        clearMessage: "とっても美味しそうな食レポがサンタに届いたよ！3つ目の『聖なる宝石』を手に入れた！"
+      },
+      {
+        id: 3,
+        tabLabel: "第3章",
+        dayLabel: "12月11日（1日目・19:00〜）",
+        title: "第3章：キラキラ光る夜の冒険",
+        unlockTime: "2026-12-11T19:00:00",
+        gemName: "星屑の宝石",
+        gemIcon: "fa-star",
+        gemColor: "text-indigo-300",
+        story: `夜になると、まわりはキラキラ輝くイルミネーションの海に大変身！<br>
+        ここでサンタから<strong>「冬の夜空のふしぎクイズ」</strong>が届いたよ。どうして夏よりも冬の方が、イルミネーションの光がくっきりきれいに見えるのかな？`,
+        missionType: "choice",
+        questionTitle: "✨ 冬のイルミネーション理科クイズ",
+        questionBody: `どうして夏よりも冬の方が、イルミネーションの光がくっきりきれいに見えるのかな？3人で相談して選ぼう！`,
+        choices: [
+          { id: "a", text: "A. 冬はサンタクロースが光る粉をまいているから" },
+          { id: "b", text: "B. 空気中の水じょうき（水分）が少なくて、空気がすんでいるから" },
+          { id: "c", text: "C. 冬の電球だけ特別な電池を使っているから" }
+        ],
+        validChoice: "b",
+        wrongChoiceMessages: {
+          a: "サンタの魔法だったら素敵だけど、実はちゃんとした理科の理由があるんだ！夏の空気と冬の空気のちがいを思い出してみよう！",
+          c: "電球や電池は夏も冬も同じなんだ！冬は息が白くなるくらい空気がキリッと冷たくてかわいているよね。そこがヒントだよ！"
+        },
+        clearMessage: "大正解！！冬は空気中の水じょうき（水分）が少なくて空気がすんでいるから、光がまっすぐ届いてキラキラ輝くんだね！4つ目の『聖なる宝石』を手に入れた！"
+      },
+      {
+        id: 4,
+        tabLabel: "第4章",
+        dayLabel: "12月12日（2日目・朝のミッション）",
+        title: "第4章：湖畔のきらめく朝の冒険",
+        unlockTime: "2026-12-12T08:00:00",
+        gemName: "朝日の宝石",
+        gemIcon: "fa-sun",
+        gemColor: "text-emerald-300",
+        story: `おはよう！エクシブ琵琶湖でぐっすり眠れたかな？<br>
+        朝日がキラキラと琵琶湖を照らす中、2日目の冒険がはじまるよ！<br>
+        美味しい朝ごはんを食べて元気いっぱいになったら、サンタに朝のレポートを送ろう！`,
+        missionType: "breakfast_mission",
+        questionTitle: "☀️ 朝の冒険＆朝ごはんミッション",
+        questionBody: `朝ごはんで美味しかったものや、朝の琵琶湖を見て感じたことをひとこと入力してね！`,
+        placeholder: "例：パンがふわふわだった！琵琶湖がキラキラしてた！",
+        clearMessage: "5つ目の『聖なる宝石』を手に入れた！ついにすべての宝石がそろい、「最終章」の扉が開いたよ！"
+      },
+      {
+        id: 5,
+        tabLabel: "最終章",
+        dayLabel: "12月12日（2日目・クライマックス）",
+        title: "最終章：サンタクロース認定証 ＆ 4つのお約束",
+        unlockTime: "2026-12-12T10:00:00",
+        requiresStage4Complete: true,
+        gemName: "奇跡の宝石",
+        gemIcon: "fa-crown",
+        gemColor: "text-yellow-300",
+        story: `ついにすべての聖なる宝石がそろったね！<br>
+        最後に、この旅で<strong>「一番楽しかった思い出」</strong>を3人でお話ししよう！<br>
+        りおちゃんがインタビュアーになって、<strong>りょうくん・えりちゃん</strong>それぞれの思い出も聞いて入力してね！`,
+        missionType: "family_interview",
+        questionTitle: "🎙️ 3人それぞれの「一番楽しかった思い出」インタビュー",
+        questionBody: `りおちゃん・りょうくん・えりちゃんの3人分すべてを入力すると、3人の思い出がきざまれた<strong>「サンタクロース認定証」</strong>が完成するよ！`,
+        clearMessage: "3人の思い出と指切りのお約束が魔法の本にきざまれたよ！"
+      }
+    ];
+
+    const WRONG_REACTIONS = [
+      {
+        emoji: "🦌💦",
+        title: "トナカイが首をかしげているよ！",
+        body: "ブルブルッ！どうやらちがう答えみたい…！りょうくんやえりちゃんと相談して、もういちど考えてみよう！"
+      },
+      {
+        emoji: "🧝‍♂️🌀",
+        title: "サンタの小人が転んじゃった！",
+        body: "おっとっと！魔法の呪文が少しちがうみたいだよ！みんなで相談しながら再チャレンジしよう！"
+      },
+      {
+        emoji: "⛄❓",
+        title: "雪だるまが「う〜ん？」と考えこんでる！",
+        body: "おしいっ！あともう少しで魔法の扉が開きそうだよ！文字を見直して、もういちど送信してみよう！"
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. STATE & LOCALSTORAGE PERSISTENCE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = "rio_santa_invitation_v2026_xiv";
+
+    function detectInitialAdminVisibility() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("admin") === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let appState = {
+      prologueDone: false,
+      simProgressOverride: null, // null = real GPS, 0..100 = simulated slider
+      realCoords: null,
+      gpsStatusMsg: "GPS位置情報を取得中...",
+      activeStageId: 0,
+      completedStages: [],
+      forceUnlockedStages: [],
+      openedCheckpointIds: [],
+      quizQ1Solved: false,
+      quizQ2Solved: false,
+      dinnerReport: null, // { dish, taste, stars }
+      breakfastMemory: "",
+      familyMemories: null, // { rio, ryo, eri }
+      promiseSealed: false,
+      adminPanelVisible: detectInitialAdminVisibility(),
+      adminBodyOpen: true,
+      customGasUrl: ""
+    };
+
+    function getEffectiveGasUrl() {
+      const custom = (appState.customGasUrl || "").trim();
+      if (custom.startsWith("https://")) return custom;
+      const hardcoded = (GAS_WEB_APP_URL || "").trim();
+      if (hardcoded.startsWith("https://")) return hardcoded;
+      return "";
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const urlAdmin = detectInitialAdminVisibility();
+          appState = { ...appState, ...parsed };
+          appState.adminPanelVisible = urlAdmin;
+        }
+      } catch (e) {
+        console.warn("State load skipped:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("State save skipped:", e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. OPTIONAL GAS REMOTE SYNC ENGINE
+    // -----------------------------------------------------------------------
+    let gasSyncState = {
+      connected: false,
+      pollingTimer: null
+    };
+
+    function saveGasUrlFromAdmin() {
+      const input = document.getElementById("admin-gas-url-input");
+      if (!input) return;
+      const val = input.value.trim();
+      if (val && !val.startsWith("https://")) {
+        showToast("URLは https:// から始まるGAS URLを入力してください", "fa-triangle-exclamation");
+        return;
+      }
+      appState.customGasUrl = val;
+      saveState();
+      updateGasStatusUI();
+      if (val) {
+        fetchRemoteStateFromGAS();
+        showToast("📡 GAS遠隔同期URLを保存しました", "fa-satellite-dish");
+      } else {
+        showToast("ローカル単独モードに切り替えました", "fa-mobile-screen");
+      }
+    }
+
+    function updateGasStatusUI() {
+      const badge = document.getElementById("gas-status-badge");
+      const urlInput = document.getElementById("admin-gas-url-input");
+      const effectiveUrl = getEffectiveGasUrl();
+
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = appState.customGasUrl || (GAS_WEB_APP_URL.startsWith("https://") ? GAS_WEB_APP_URL : "");
+      }
+
+      if (!badge) return;
+      if (!effectiveUrl) {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600";
+        badge.textContent = "📡 ローカル動作";
+      } else if (gasSyncState.connected) {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/60";
+        badge.textContent = "🟢 遠隔同期ON";
+      } else {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/60";
+        badge.textContent = "🟡 接続待機中";
+      }
+
+      STAGES.forEach(st => {
+        const btn = document.getElementById(`remote-btn-${st.id}`);
+        if (btn) {
+          const isUnlocked = appState.forceUnlockedStages.includes(st.id);
+          btn.className = isUnlocked
+            ? "bg-emerald-950/90 border border-emerald-400 rounded-lg py-1.5 px-1 text-center shadow-inner"
+            : "bg-slate-900 hover:bg-emerald-900/60 border border-slate-600 rounded-lg py-1.5 px-1 text-center transition";
+        }
+      });
+    }
+
+    async function sendCommandToGAS(payloadObj) {
+      const url = getEffectiveGasUrl();
+      if (!url) return false;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payloadObj)
+        });
+        const data = await res.json();
+        gasSyncState.connected = true;
+        updateGasStatusUI();
+        return data;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function fetchRemoteStateFromGAS() {
+      const url = getEffectiveGasUrl();
+      if (!url) return;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=getState&t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data || data.ok === false) return;
+
+        gasSyncState.connected = true;
+        let changed = false;
+        let newlyUnlockedTitle = "";
+
+        if (Array.isArray(data.unlockedChapters)) {
+          data.unlockedChapters.forEach(chId => {
+            const numId = Number(chId);
+            if (!Number.isNaN(numId) && !appState.forceUnlockedStages.includes(numId)) {
+              appState.forceUnlockedStages.push(numId);
+              changed = true;
+              const st = STAGES.find(s => s.id === numId);
+              if (st) newlyUnlockedTitle = st.tabLabel;
+            }
+          });
+        }
+
+        if (typeof data.remoteProgress === "number" && data.remoteProgress >= 0) {
+          if (appState.simProgressOverride !== data.remoteProgress) {
+            appState.simProgressOverride = data.remoteProgress;
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          saveState();
+          if (appState.prologueDone) renderAll();
+          if (newlyUnlockedTitle && !appState.adminPanelVisible && appState.prologueDone) {
+            triggerSparkles();
+            showToast(`✨ サンタの魔法で「${newlyUnlockedTitle}」の封印が解かれたよ！`, "fa-wand-sparkles");
+          }
+        } else {
+          updateGasStatusUI();
+        }
+      } catch (e) {}
+    }
+
+    function startRemoteSyncPolling() {
+      if (gasSyncState.pollingTimer) clearInterval(gasSyncState.pollingTimer);
+      if (!getEffectiveGasUrl()) return;
+      fetchRemoteStateFromGAS();
+      gasSyncState.pollingTimer = setInterval(() => {
+        if (getEffectiveGasUrl()) fetchRemoteStateFromGAS();
+      }, 5000);
+    }
+
+    async function remoteUnlockChapter(stageId) {
+      if (!appState.forceUnlockedStages.includes(stageId)) {
+        appState.forceUnlockedStages.push(stageId);
+      }
+      saveState();
+      renderAll();
+
+      if (getEffectiveGasUrl()) {
+        await sendCommandToGAS({ action: "unlockChapter", chapterId: stageId });
+        showToast(`✅ 「${STAGES[stageId].tabLabel}」の封印解除を送信しました！`, "fa-check-circle");
+      } else {
+        showToast(`「${STAGES[stageId].tabLabel}」の封印を解除しました`, "fa-unlock");
+      }
+    }
+
+    async function pushRemoteProgress(val) {
+      const numVal = parseInt(val, 10) || 0;
+      if (getEffectiveGasUrl()) {
+        await sendCommandToGAS({ action: "setProgress", remoteProgress: numVal });
+      }
+    }
+
+    function syncClientProgressLog(eventType, detailObj) {
+      if (!getEffectiveGasUrl()) return;
+      sendCommandToGAS({
+        action: "saveProgress",
+        eventType,
+        completedStages: appState.completedStages,
+        detail: detailObj
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. REALTIME GPS DISTANCE & ROUTE PROGRESS TO XIV LAKE BIWA
+    // -----------------------------------------------------------------------
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function getRouteTelemetry() {
+      if (typeof appState.simProgressOverride === "number") {
+        const pct = Math.max(0, Math.min(100, appState.simProgressOverride));
+        const traveledKm = Math.round((pct / 100) * TOTAL_ROUTE_KM);
+        const remainingKm = Math.max(0, TOTAL_ROUTE_KM - traveledKm);
+        const arrivedAtXiv = pct >= 99;
+        return { pct, traveledKm, remainingKm, arrivedAtXiv, isSimulated: true };
+      }
+
+      if (!appState.realCoords) {
+        return { pct: 0, traveledKm: 0, remainingKm: TOTAL_ROUTE_KM, arrivedAtXiv: false, isSimulated: false };
+      }
+
+      const distToXivKm = calculateDistanceKm(
+        appState.realCoords.lat,
+        appState.realCoords.lng,
+        ROUTE_GOAL_XIV_BIWAKO.lat,
+        ROUTE_GOAL_XIV_BIWAKO.lng
+      );
+
+      // Arrived within 1.5km of XIV Lake Biwa!
+      if (distToXivKm <= 1.5) {
+        return { pct: 100, traveledKm: TOTAL_ROUTE_KM, remainingKm: 0, arrivedAtXiv: true, isSimulated: false };
+      }
+
+      const clampedRemaining = Math.min(TOTAL_ROUTE_KM, Math.round(distToXivKm));
+      const traveledKm = Math.max(0, TOTAL_ROUTE_KM - clampedRemaining);
+      const pct = Math.max(0, Math.min(99, Math.round((traveledKm / TOTAL_ROUTE_KM) * 100)));
+
+      return { pct, traveledKm, remainingKm: clampedRemaining, arrivedAtXiv: false, isSimulated: false };
+    }
+
+    let gpsWatchId = null;
+    function startRealGPSWatcher() {
+      if (!("geolocation" in navigator)) {
+        appState.gpsStatusMsg = "この端末ではGPSが利用できません";
+        updateRouteDashboardUI();
+        return;
+      }
+      if (gpsWatchId !== null) return;
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          appState.realCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          appState.gpsStatusMsg = `最終更新 ${hh}:${mm}（GPS受信中）`;
+          saveState();
+          handleAutoUnlockOnXivArrival();
+        },
+        err => {
+          appState.gpsStatusMsg = "建物内などGPS電波が弱い場所です（更新ボタンを押してね）";
+          updateRouteDashboardUI();
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+      );
+    }
+
+    function manualRefreshGPS() {
+      if (!("geolocation" in navigator)) {
+        showToast("このブラウザではGPS位置情報を取得できません", "fa-location-crosshairs");
+        return;
+      }
+      showToast("📍 GPS現在地を測位しています...", "fa-satellite");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          appState.realCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          appState.gpsStatusMsg = `最終更新 ${hh}:${mm}（GPS測位完了！）`;
+          saveState();
+          const unlockedNow = handleAutoUnlockOnXivArrival();
+          if (!unlockedNow) {
+            const tele = getRouteTelemetry();
+            showToast(`📍 現在地を更新！ゴールまで残り約 ${tele.remainingKm}km！`, "fa-location-dot");
+          }
+        },
+        err => {
+          appState.gpsStatusMsg = "GPS取得待機中（車の窓際などで試してね）";
+          updateRouteDashboardUI();
+          showToast("建物の中ではGPSが弱くなるよ！車の窓際などで試してね", "fa-triangle-exclamation");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function handleAutoUnlockOnXivArrival() {
+      const tele = getRouteTelemetry();
+      if (tele.arrivedAtXiv && !appState.forceUnlockedStages.includes(1)) {
+        appState.forceUnlockedStages.push(1);
+        saveState();
+        renderAll();
+        triggerSparkles();
+        showToast("🏰 目的地「エクシブ琵琶湖」に到着！第1章の封印が解かれたよ！", "fa-castle");
+        return true;
+      }
+      updateRouteDashboardUI();
+      return false;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. THREE.JS 3D SANTA & REINDEER SCENE (RENDERED INSIDE CHAPTER 1 LOCK)
+    // -----------------------------------------------------------------------
+    let threeState = {
+      renderer: null,
+      animFrameId: null
+    };
+
+    function disposeThreeScene() {
+      if (threeState.animFrameId) {
+        cancelAnimationFrame(threeState.animFrameId);
+        threeState.animFrameId = null;
+      }
+      if (threeState.renderer) {
+        threeState.renderer.dispose();
+        threeState.renderer = null;
+      }
+    }
+
+    function initThreeSantaNavi() {
+      const container = document.getElementById("three-santa-container");
+      if (!container) {
+        disposeThreeScene();
+        return;
+      }
+      if (threeState.renderer && container.children.length > 0) return;
+
+      disposeThreeScene();
+      container.innerHTML = "";
+
+      if (typeof THREE === "undefined") {
+        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-3xl">🦌🛷🎅 ➔ 🎄🏰</div>`;
+        return;
+      }
+
+      try {
+        const width = container.clientWidth || 320;
+        const height = container.clientHeight || 210;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x091326, 0.022);
+
+        const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 140);
+        camera.position.set(0, 4.2, 7.8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+        const moonLight = new THREE.DirectionalLight(0xfef08a, 1.15);
+        moonLight.position.set(6, 14, 6);
+        scene.add(moonLight);
+
+        const noseLight = new THREE.PointLight(0xff3355, 1.5, 8);
+        scene.add(noseLight);
+
+        // Snowy Ground & Golden Path
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(60, 140),
+          new THREE.MeshLambertMaterial({ color: 0x0f2537 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.z = -50;
+        scene.add(ground);
+
+        const road = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2, 120),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.24 })
+        );
+        road.rotation.x = -Math.PI / 2;
+        road.position.set(0, 0.02, -50);
+        scene.add(road);
+
+        // Pine Trees
+        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x451a03 });
+        const leafMat = new THREE.MeshLambertMaterial({ color: 0x065f46 });
+        const snowMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+        for (let i = 0; i < 24; i++) {
+          const zPos = -i * 4.5;
+          [-3.2, 3.2].forEach(xSide => {
+            const tree = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.7, 6), trunkMat);
+            trunk.position.y = 0.35;
+            const cone1 = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.4, 7), leafMat);
+            cone1.position.y = 1.2;
+            const cone2 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.9, 7), snowMat);
+            cone2.position.y = 1.85;
+            tree.add(trunk, cone1, cone2);
+            tree.position.set(xSide + Math.sin(i * 3) * 0.4, 0, zPos);
+            scene.add(tree);
+          });
+        }
+
+        // Santa Sleigh
+        const sleighGroup = new THREE.Group();
+        const runnerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.3 });
+        [-0.55, 0.55].forEach(rx => {
+          const runner = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.2), runnerMat);
+          runner.position.set(rx, 0.15, 0);
+          sleighGroup.add(runner);
+        });
+
+        const sleighMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+        const sleighBase = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.55, 1.9), sleighMat);
+        sleighBase.position.set(0, 0.52, 0);
+        const sleighBack = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.5, 0.3), sleighMat);
+        sleighBack.position.set(0, 0.95, 0.8);
+        const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.95), runnerMat);
+        goldTrim.position.set(0, 0.8, 0);
+        sleighGroup.add(sleighBase, sleighBack, goldTrim);
+
+        // Santa Character
+        const santaGroup = new THREE.Group();
+        const coatMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+        const skinMat = new THREE.MeshLambertMaterial({ color: 0xfed7aa });
+        const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.65, 8), coatMat);
+        torso.position.y = 1.05;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat);
+        head.position.y = 1.55;
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.35, 8), whiteMat);
+        beard.rotation.x = Math.PI;
+        beard.position.set(0, 1.38, -0.14);
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.48, 8), coatMat);
+        hat.rotation.x = 0.25;
+        hat.position.set(0, 1.88, 0.05);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), whiteMat);
+        pom.position.set(0, 2.1, 0.15);
+        santaGroup.add(torso, head, beard, hat, pom);
+        santaGroup.position.set(0, 0, -0.15);
+        sleighGroup.add(santaGroup);
+        scene.add(sleighGroup);
+
+        // Reindeer
+        const reindeerGroup = new THREE.Group();
+        const furMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+        const antlerMat = new THREE.MeshLambertMaterial({ color: 0xfde68a });
+        const redNoseMat = new THREE.MeshBasicMaterial({ color: 0xff2244 });
+
+        const rBody = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.48, 1.05), furMat);
+        rBody.position.set(0, 0.75, 0);
+        const rNeck = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.55, 0.28), furMat);
+        rNeck.rotation.x = -0.3;
+        rNeck.position.set(0, 1.1, -0.45);
+        const rHead = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.48), furMat);
+        rHead.position.set(0, 1.38, -0.62);
+        const rNose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), redNoseMat);
+        rNose.position.set(0, 1.38, -0.88);
+
+        [-0.12, 0.12].forEach(ax => {
+          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.45, 5), antlerMat);
+          ant.rotation.z = ax > 0 ? -0.35 : 0.35;
+          ant.position.set(ax * 1.4, 1.68, -0.55);
+          reindeerGroup.add(ant);
+        });
+
+        const legCoords = [[-0.16, 0.35, -0.35], [0.16, 0.35, -0.35], [-0.16, 0.35, 0.35], [0.16, 0.35, 0.35]];
+        const legs = legCoords.map(lc => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.12), furMat);
+          leg.position.set(lc[0], lc[1], lc[2]);
+          reindeerGroup.add(leg);
+          return leg;
+        });
+        reindeerGroup.add(rBody, rNeck, rHead, rNose);
+        scene.add(reindeerGroup);
+
+        // Reins
+        const reinGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0.9, 0),
+          new THREE.Vector3(0, 0.9, -2.2)
+        ]);
+        const reinLine = new THREE.Line(reinGeo, new THREE.LineBasicMaterial({ color: 0xfacc15 }));
+        scene.add(reinLine);
+
+        // Goal Secret White Castle (XIV Lake Biwa)
+        const houseGroup = new THREE.Group();
+        const houseBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.5, 2.8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        houseBody.position.y = 1.25;
+        const houseRoof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.6, 4), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
+        houseRoof.rotation.y = Math.PI / 4;
+        houseRoof.position.y = 3.1;
+        houseGroup.add(houseBody, houseRoof);
+        houseGroup.position.set(0, 0, -52);
+        scene.add(houseGroup);
+
+        // 5 Checkpoint Gift Boxes along the 3D Road
+        const boxColors = [0xf43f5e, 0x38bdf8, 0xfacc15, 0x10b981, 0xa855f7];
+        const giftMeshes = {};
+        CHECKPOINT_GIFTS.forEach((cp, idx) => {
+          const gGroup = new THREE.Group();
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.85, 0.85, 0.85),
+            new THREE.MeshLambertMaterial({ color: boxColors[idx % boxColors.length] })
+          );
+          const ribbon = new THREE.Mesh(
+            new THREE.BoxGeometry(0.89, 0.18, 0.89),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          gGroup.add(box, ribbon);
+          const zWorld = -4 - (cp.requiredPct / 100) * 44;
+          gGroup.position.set(cp.laneX, 0.7, zWorld);
+          scene.add(gGroup);
+          giftMeshes[cp.id] = gGroup;
+        });
+
+        threeState.renderer = renderer;
+
+        let tick = 0;
+        function animateThree() {
+          if (!document.getElementById("three-santa-container")) {
+            disposeThreeScene();
+            return;
+          }
+          threeState.animFrameId = requestAnimationFrame(animateThree);
+          tick += 0.06;
+
+          const tele = getRouteTelemetry();
+          const prog = tele.pct / 100;
+          const currentZ = -prog * 46;
+          const swayX = Math.sin(tick * 0.45) * 0.35;
+
+          sleighGroup.position.set(swayX, Math.abs(Math.sin(tick)) * 0.08, currentZ);
+          sleighGroup.rotation.z = Math.cos(tick * 0.45) * 0.04;
+
+          reindeerGroup.position.set(swayX * 1.15, Math.abs(Math.cos(tick)) * 0.14, currentZ - 2.35);
+          noseLight.position.set(swayX * 1.15, 1.4, currentZ - 3.3);
+
+          legs.forEach((leg, i) => {
+            const phase = i < 2 ? 0 : Math.PI;
+            leg.rotation.x = Math.sin(tick * 2.2 + phase) * 0.55;
+          });
+
+          reinGeo.setFromPoints([
+            new THREE.Vector3(swayX, 0.85, currentZ - 0.8),
+            new THREE.Vector3(swayX * 1.15, 0.9, currentZ - 1.9)
+          ]);
+
+          camera.position.set(swayX * 0.4, 4.1, currentZ + 7.2);
+          camera.lookAt(0, 1.2, currentZ - 9.0);
+
+          CHECKPOINT_GIFTS.forEach(cp => {
+            const mesh = giftMeshes[cp.id];
+            if (mesh) {
+              const isOpened = appState.openedCheckpointIds.includes(cp.id);
+              mesh.visible = !isOpened;
+              if (!isOpened) {
+                mesh.rotation.y += 0.045;
+                mesh.position.y = 0.7 + Math.sin(tick + cp.km) * 0.16;
+              }
+            }
+          });
+
+          renderer.render(scene, camera);
+        }
+
+        animateThree();
+      } catch (e) {
+        console.warn("3D viewport fallback:", e);
+      }
+    }
+
+    function updateRouteDashboardUI() {
+      const tele = getRouteTelemetry();
+
+      const pctEl = document.getElementById("route-progress-pct");
+      const remEl = document.getElementById("route-remaining-km");
+      const barEl = document.getElementById("route-progress-bar");
+      const countEl = document.getElementById("route-gift-count");
+      const statusEl = document.getElementById("gps-status-text");
+      const pillEl = document.getElementById("gps-mode-pill");
+      const gridEl = document.getElementById("checkpoint-gifts-grid");
+
+      if (pctEl) pctEl.textContent = tele.pct;
+      if (remEl) remEl.textContent = tele.remainingKm;
+      if (barEl) barEl.style.width = `${tele.pct}%`;
+      if (countEl) countEl.textContent = appState.openedCheckpointIds.length;
+
+      if (pillEl) {
+        if (tele.isSimulated) {
+          pillEl.className = "px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold shrink-0";
+          pillEl.textContent = "🛠️ テスト移動中";
+        } else {
+          pillEl.className = "px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold shrink-0";
+          pillEl.textContent = "📍 GPS連動中";
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent = tele.isSimulated
+          ? `テスト進行中（${tele.traveledKm}km / ${TOTAL_ROUTE_KM}km地点）`
+          : appState.gpsStatusMsg;
+      }
+
+      if (gridEl) {
+        gridEl.innerHTML = CHECKPOINT_GIFTS.map(cp => {
+          const isOpened = appState.openedCheckpointIds.includes(cp.id);
+          const isReached = tele.pct >= cp.requiredPct;
+
+          if (isOpened) {
+            return `
+              <button onclick="openCheckpointGiftModal('${cp.id}')"
+                class="p-2 rounded-xl bg-emerald-950/85 border border-emerald-400/70 text-center transition">
+                <div class="text-base">✅</div>
+                <div class="text-[10px] font-extrabold text-emerald-200">${cp.km}km 開封済</div>
+              </button>
+            `;
+          } else if (isReached) {
+            return `
+              <button onclick="openCheckpointGiftModal('${cp.id}')"
+                class="p-2 rounded-xl bg-gradient-to-br from-amber-500/30 to-rose-500/30 border-2 border-yellow-300 text-center shadow-[0_0_15px_rgba(250,204,21,0.65)] animate-float">
+                <div class="text-base">${cp.icon}</div>
+                <div class="text-[10px] font-extrabold text-yellow-200">${cp.km}km ひらく！</div>
+              </button>
+            `;
+          } else {
+            return `
+              <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800 text-center opacity-55">
+                <div class="text-sm text-slate-500">🔒</div>
+                <div class="text-[10px] font-bold text-slate-400">${cp.km}km地点</div>
+              </div>
+            `;
+          }
+        }).join("");
+      }
+    }
+
+    function openCheckpointGiftModal(cpId) {
+      const cp = CHECKPOINT_GIFTS.find(c => c.id === cpId);
+      const modal = document.getElementById("gift-riddle-modal");
+      const card = document.getElementById("gift-riddle-card");
+      if (!cp || !modal || !card) return;
+
+      const isOpened = appState.openedCheckpointIds.includes(cp.id);
+
+      if (isOpened) {
+        card.innerHTML = `
+          <div class="text-4xl">${cp.icon}</div>
+          <div class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold">
+            ${cp.title}（開封済み！）
+          </div>
+          <h3 class="text-base font-extrabold text-amber-200">サンタからの豆知識</h3>
+          <p class="text-xs sm:text-sm text-slate-100 leading-relaxed bg-slate-950/80 p-3.5 rounded-2xl border border-amber-400/30">
+            ${cp.trivia}
+          </p>
+          <button onclick="closeGiftRiddleModal()" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">
+            とじる
+          </button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="text-4xl animate-float">${cp.icon}</div>
+          <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold">
+            ${cp.title} 発見！
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">
+            ${cp.riddle}
+          </h3>
+          <div class="space-y-2 text-left pt-1">
+            ${cp.choices.map((ch, idx) => `
+              <button onclick="answerCheckpointRiddle('${cp.id}', ${idx})"
+                class="w-full p-3 rounded-xl bg-slate-800 hover:bg-amber-500/25 border border-amber-400/50 text-xs sm:text-sm font-bold text-amber-100 text-left transition active:scale-95">
+                ${ch}
+              </button>
+            `).join("")}
+          </div>
+          <button onclick="closeGiftRiddleModal()" class="text-xs text-slate-400 underline pt-1">
+            あとでひらく
+          </button>
+        `;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function answerCheckpointRiddle(cpId, chosenIdx) {
+      const cp = CHECKPOINT_GIFTS.find(c => c.id === cpId);
+      if (!cp) return;
+
+      if (chosenIdx === cp.answerIndex) {
+        if (!appState.openedCheckpointIds.includes(cp.id)) {
+          appState.openedCheckpointIds.push(cp.id);
+          saveState();
+        }
+        updateRouteDashboardUI();
+        triggerSparkles();
+        openCheckpointGiftModal(cpId);
+        showToast(`🎁 ${cp.title}のプレゼントをゲットしたよ！`, "fa-gift");
+      } else {
+        closeGiftRiddleModal();
+        triggerWrongAnswerReaction("おっとっと！ちがうみたい！りょうくんやえりちゃんと相談してもういちどプレゼントボックスを開いてみよう！");
+      }
+    }
+
+    function closeGiftRiddleModal() {
+      const modal = document.getElementById("gift-riddle-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. STAGE LOCKS, ADMIN CONTROLS & SECRET 7-TAP TRIGGER
+    // -----------------------------------------------------------------------
+    function checkStageLockStatus(stage) {
+      if (appState.completedStages.includes(stage.id) || appState.forceUnlockedStages.includes(stage.id)) {
+        return { unlocked: true, timeOk: true, prereqOk: true, gpsArrived: true };
+      }
+
+      const now = new Date();
+      const targetTime = new Date(stage.unlockTime);
+      const timeOk = now >= targetTime;
+
+      let gpsArrived = false;
+      if (stage.id === 1) {
+        const tele = getRouteTelemetry();
+        gpsArrived = tele.arrivedAtXiv;
+      }
+
+      let prereqOk = true;
+      if (stage.requiresStage4Complete) {
+        prereqOk = appState.completedStages.includes(4);
+      }
+
+      return {
+        unlocked: (timeOk || gpsArrived) && prereqOk,
+        timeOk,
+        gpsArrived,
+        prereqOk
+      };
+    }
+
+    let titleTapCount = 0;
+    let titleTapTimer = null;
+
+    function handleTitleTap() {
+      titleTapCount++;
+      clearTimeout(titleTapTimer);
+      titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2200);
+      if (titleTapCount >= 7) {
+        titleTapCount = 0;
+        appState.adminPanelVisible = true;
+        appState.adminBodyOpen = true;
+        saveState();
+        renderAdminPanel();
+        showToast("🛠️ 管理者パネルを呼び出しました", "fa-key");
+      }
+    }
+
+    function hideAdminPanelCompletely() {
+      appState.adminPanelVisible = false;
+      saveState();
+      renderAdminPanel();
+      showToast("本番表示に戻しました", "fa-eye-slash");
+    }
+
+    function toggleAdminBody() {
+      appState.adminBodyOpen = !appState.adminBodyOpen;
+      saveState();
+      renderAdminPanel();
+    }
+
+    function onSimSliderInput(val) {
+      const pct = parseInt(val, 10) || 0;
+      appState.simProgressOverride = pct;
+      saveState();
+      const km = Math.round((pct / 100) * TOTAL_ROUTE_KM);
+      const label = document.getElementById("sim-progress-label");
+      if (label) label.textContent = `${pct}% (${km}km)`;
+
+      const unlockedNow = handleAutoUnlockOnXivArrival();
+      if (!unlockedNow) {
+        updateRouteDashboardUI();
+      }
+    }
+
+    function disableSimOverride() {
+      appState.simProgressOverride = null;
+      saveState();
+      const slider = document.getElementById("sim-progress-slider");
+      const label = document.getElementById("sim-progress-label");
+      if (slider) slider.value = 0;
+      if (label) label.textContent = "実測GPSモード";
+      updateRouteDashboardUI();
+      showToast("実測GPSモードに戻しました", "fa-location-dot");
+    }
+
+    function showResetConfirm() {
+      const m = document.getElementById("reset-modal");
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+    }
+
+    function closeResetConfirm() {
+      const m = document.getElementById("reset-modal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    }
+
+    async function executeReset() {
+      appState.prologueDone = false;
+      appState.simProgressOverride = null;
+      appState.activeStageId = 0;
+      appState.completedStages = [];
+      appState.forceUnlockedStages = [];
+      appState.openedCheckpointIds = [];
+      appState.quizQ1Solved = false;
+      appState.quizQ2Solved = false;
+      appState.dinnerReport = null;
+      appState.breakfastMemory = "";
+      appState.familyMemories = null;
+      appState.promiseSealed = false;
+      document.body.classList.remove("night-illumination-mode");
+      disposeThreeScene();
+      saveState();
+      closeResetConfirm();
+      renderAll();
+      showChristmasCoverScreen();
+      showToast("最初のクリスマス表紙画面へリセットしました", "fa-rotate-left");
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. UI RENDERERS
+    // -----------------------------------------------------------------------
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderAdminPanel() {
+      const wrapper = document.getElementById("admin-panel-wrapper");
+      const body = document.getElementById("admin-panel-body");
+      const chevron = document.getElementById("sim-chevron");
+      const slider = document.getElementById("sim-progress-slider");
+      const label = document.getElementById("sim-progress-label");
+
+      if (!wrapper) return;
+      if (appState.adminPanelVisible) {
+        wrapper.classList.remove("hidden");
+      } else {
+        wrapper.classList.add("hidden");
+        return;
+      }
+
+      if (body) body.classList.toggle("hidden", !appState.adminBodyOpen);
+      if (chevron) chevron.className = appState.adminBodyOpen ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down";
+
+      const curPct = typeof appState.simProgressOverride === "number" ? appState.simProgressOverride : 0;
+      if (slider) slider.value = curPct;
+      if (label) {
+        label.textContent = typeof appState.simProgressOverride === "number"
+          ? `${curPct}% (${Math.round((curPct / 100) * TOTAL_ROUTE_KM)}km)`
+          : "実測GPSモード";
+      }
+
+      updateGasStatusUI();
+    }
+
+    function renderHeaderStatus() {
+      const gemSlots = document.getElementById("gem-slots");
+      const gemCounter = document.getElementById("gem-counter-text");
+
+      if (gemCounter) {
+        gemCounter.textContent = `${appState.completedStages.length} / ${STAGES.length}`;
+      }
+
+      if (gemSlots) {
+        gemSlots.innerHTML = STAGES.map(st => {
+          const got = appState.completedStages.includes(st.id);
+          return `
+            <div class="rounded-xl p-1.5 text-center border transition ${
+              got
+                ? "bg-amber-500/20 border-amber-400/70 shadow-inner"
+                : "bg-slate-950/60 border-slate-800 opacity-50"
+            }">
+              <div class="text-sm ${got ? st.gemColor : "text-slate-600"}">
+                <i class="fa-solid ${got ? st.gemIcon : "fa-lock"}"></i>
+              </div>
+              <div class="text-[8.5px] font-bold mt-0.5 truncate ${got ? "text-amber-100" : "text-slate-500"}">
+                ${got ? st.gemName : "？？？"}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderStageTabs() {
+      const tabsEl = document.getElementById("stage-tabs");
+      if (!tabsEl) return;
+
+      tabsEl.innerHTML = STAGES.map(st => {
+        const isActive = appState.activeStageId === st.id;
+        const isDone = appState.completedStages.includes(st.id);
+        const status = checkStageLockStatus(st);
+
+        let badgeIcon = "🔒";
+        if (isDone) badgeIcon = "💎";
+        else if (status.unlocked) badgeIcon = "✨";
+        else if (st.id === 1) badgeIcon = "🛷";
+
+        return `
+          <button onclick="selectStage(${st.id})"
+            class="py-2 px-0.5 rounded-xl border text-center transition ${
+              isActive
+                ? "bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 border-yellow-200 font-extrabold shadow-lg scale-[1.03]"
+                : isDone
+                ? "bg-emerald-950/80 text-emerald-200 border-emerald-500/50 font-bold"
+                : status.unlocked
+                ? "bg-slate-900/90 text-amber-200 border-amber-400/50 font-bold"
+                : "bg-slate-950/70 text-slate-400 border-slate-800 font-medium"
+            }">
+            <div class="text-xs leading-none mb-0.5">${badgeIcon}</div>
+            <div class="text-[10px] tracking-tighter">${st.tabLabel}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectStage(stageId) {
+      appState.activeStageId = stageId;
+      saveState();
+      renderStageTabs();
+      renderActiveStage();
+    }
+
+    function goToNextStage(nextId) {
+      if (nextId < STAGES.length) {
+        selectStage(nextId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function renderActiveStage() {
+      const container = document.getElementById("stage-content-area");
+      if (!container) return;
+
+      const stage = STAGES.find(s => s.id === appState.activeStageId) || STAGES[0];
+      const lockStatus = checkStageLockStatus(stage);
+      const isCompleted = appState.completedStages.includes(stage.id);
+
+      if (stage.id === 5 || appState.completedStages.includes(4)) {
+        document.body.classList.add("night-illumination-mode");
+      }
+
+      // =====================================================================
+      // CHAPTER 1 LOCK SCREEN = GPS 3D SANTA NAVIGATION & GIFT COLLECTION GAME
+      // =====================================================================
+      if (stage.id === 1 && !lockStatus.unlocked) {
+        const tele = getRouteTelemetry();
+        container.innerHTML = `
+          <div class="card-christmas rounded-3xl p-4 sm:p-5 space-y-4 border-2 border-amber-400/65 fade-in">
+            <!-- Lock Status Header -->
+            <div class="text-center space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold">
+                <i class="fa-solid fa-lock text-amber-300"></i>
+                <span>第1章は「ひみつのしろ」到着で封印解除！</span>
+              </div>
+              <h2 class="font-mincho text-lg sm:text-xl font-extrabold text-gold-gradient leading-snug">
+                サンタの3Dそりナビ ＆ 道中プレゼント集め
+              </h2>
+              <p class="text-[11.5px] text-slate-200 leading-relaxed">
+                車の移動（GPS）に合わせてサンタとトナカイが進むよ！約20kmごとに落ちてくる<strong>プレゼントボックス</strong>をタップして集めながら目的地を目指そう！
+              </p>
+            </div>
+
+            <!-- 3D Three.js Canvas Viewport -->
+            <div class="relative rounded-2xl overflow-hidden border border-amber-400/50 bg-slate-950 shadow-inner" style="height: 215px;">
+              <div id="three-santa-container" class="w-full h-full"></div>
+              <div class="absolute top-2 left-2 bg-slate-950/85 border border-amber-400/40 rounded-lg px-2.5 py-1 text-[10px] text-amber-200 font-bold pointer-events-none">
+                岡崎 ➔ ひみつのしろ
+              </div>
+              <div class="absolute top-2 right-2 bg-slate-950/85 border border-pink-400/40 rounded-lg px-2.5 py-1 text-[10px] text-pink-200 font-bold pointer-events-none">
+                🎁 プレゼント：<span id="route-gift-count">${appState.openedCheckpointIds.length}</span> / 5個
+              </div>
+              <div class="absolute bottom-2 left-2 right-2 bg-slate-950/85 border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-sky-200 font-bold">
+                  進行度：<span id="route-progress-pct" class="text-amber-300 font-extrabold">${tele.pct}</span>%
+                </span>
+                <span class="text-emerald-200 font-bold">
+                  目的地まで残り：約 <span id="route-remaining-km" class="text-yellow-300 font-extrabold">${tele.remainingKm}</span> km
+                </span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-amber-400/40">
+              <div id="route-progress-bar" class="bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 h-full rounded-full transition-all duration-500" style="width: ${tele.pct}%;"></div>
+            </div>
+
+            <!-- 20km Checkpoints Gift Box Mini-Game Grid -->
+            <div class="bg-slate-950/80 rounded-2xl p-3 border border-amber-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-amber-300">
+                  🎁 道中の光るプレゼントボックス（約20kmごとに出現！）
+                </span>
+                <span class="text-[10px] text-slate-300">光ったらタップ！</span>
+              </div>
+              <div id="checkpoint-gifts-grid" class="grid grid-cols-3 gap-2">
+                <!-- Populated by updateRouteDashboardUI() -->
+              </div>
+            </div>
+
+            <!-- GPS Refresh Button & Telemetry -->
+            <div class="bg-slate-950/75 rounded-2xl p-3 border border-slate-700/80 flex flex-col sm:flex-row items-center justify-between gap-2">
+              <button onclick="manualRefreshGPS()"
+                class="w-full sm:w-auto flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 border border-sky-300/60 text-white font-extrabold text-xs shadow-lg active:scale-95 transition flex items-center justify-center gap-1.5">
+                <span>📍</span>
+                <span>GPSをいま更新する</span>
+              </button>
+              <div class="flex flex-col items-center sm:items-end text-center sm:text-right">
+                <span id="gps-mode-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9.5px] font-bold mb-0.5">
+                  📍 GPS連動中
+                </span>
+                <span id="gps-status-text" class="text-[10px] text-slate-300 leading-tight">
+                  ${appState.gpsStatusMsg}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+        updateRouteDashboardUI();
+        setTimeout(initThreeSantaNavi, 30);
+        return;
+      }
+
+      // Dispose Three.js if viewing any other screen
+      disposeThreeScene();
+
+      // =====================================================================
+      // STANDARD LOCKED STAGE VIEW (CHAPTERS 2..5)
+      // =====================================================================
+      if (!lockStatus.unlocked) {
+        const targetDate = new Date(stage.unlockTime);
+        const timeStr = `${targetDate.getMonth() + 1}月${targetDate.getDate()}日 ${String(targetDate.getHours()).padStart(2, "0")}:${String(targetDate.getMinutes()).padStart(2, "0")}`;
+
+        container.innerHTML = `
+          <div class="card-christmas rounded-3xl p-5 sm:p-6 text-center space-y-4 fade-in">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-slate-950/80 border border-amber-400/50 text-amber-300 text-xs font-bold">
+              ${stage.dayLabel}
+            </div>
+
+            <div class="w-16 h-16 rounded-full bg-slate-950/90 border-2 border-amber-400/70 flex items-center justify-center mx-auto text-2xl text-amber-300 shadow-lg">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <div>
+              <h2 class="font-mincho text-xl sm:text-2xl font-extrabold text-amber-100">
+                まだ封印された章
+              </h2>
+              <p class="text-xs text-slate-300 mt-1">
+                どんなミッションが待っているかは、封印解除の時間が来てからのお楽しみ！
+              </p>
+            </div>
+
+            <div class="bg-slate-950/85 rounded-2xl p-4 border border-amber-400/30 text-left space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-key"></i> 封印解除の条件
+              </div>
+              <div class="bg-slate-900/90 rounded-xl p-3 border ${lockStatus.timeOk ? "border-emerald-500/60" : "border-slate-700"} flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-white">時間の魔法</div>
+                  <div class="text-[11px] text-slate-300">${timeStr} になること</div>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  lockStatus.timeOk
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"
+                    : "bg-amber-500/15 text-amber-300 border border-amber-400/40"
+                }">
+                  ${lockStatus.timeOk ? "クリア！" : "待機中"}
+                </span>
+              </div>
+              ${stage.requiresStage4Complete ? `
+                <div class="bg-slate-900/90 rounded-xl p-3 border ${lockStatus.prereqOk ? "border-emerald-500/60" : "border-slate-700"} flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-white">第4章のクリア</div>
+                    <div class="text-[11px] text-slate-300">朝のミッションを完了すること</div>
+                  </div>
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                    未達成
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // =====================================================================
+      // UNLOCKED STAGE VIEW
+      // =====================================================================
+      let missionHTML = "";
+
+      if (stage.missionType === "destination_quiz") {
+        missionHTML = `
+          <div class="space-y-4">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+
+            <!-- Q1: 滋賀県 -->
+            <div class="bg-slate-950/85 p-4 rounded-2xl border ${appState.quizQ1Solved ? "border-emerald-400/70" : "border-amber-400/40"} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-amber-300">
+                  【第1問】目指す「都道府県」を当てよう！
+                </span>
+                ${appState.quizQ1Solved ? `<span class="text-[11px] font-bold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">✅ 正解：滋賀県！</span>` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-white leading-relaxed font-medium">
+                日本のほぼ真ん中にあり、なんと<strong>県の面積の約6分の1が水でできている県</strong>はどこ？（漢字3文字）
+              </p>
+              ${!appState.quizQ1Solved ? `
+                <div class="flex gap-2 pt-1">
+                  <input id="quiz-q1-input" type="text" placeholder="例：〇〇県"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 font-bold text-sm text-center" />
+                  <button onclick="submitDestinationQuiz(1)"
+                    class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                    答える
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Q2: 琵琶湖 -->
+            <div class="bg-slate-950/85 p-4 rounded-2xl border ${appState.quizQ2Solved ? "border-emerald-400/70" : "border-sky-400/40"} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-300">
+                  【第2問】目指す「日本一の場所」を当てよう！
+                </span>
+                ${appState.quizQ2Solved ? `<span class="text-[11px] font-bold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">✅ 正解：琵琶湖！</span>` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-white leading-relaxed font-medium">
+                約400万年前に誕生した世界で3番目に古い<strong>『古代湖』</strong>で、大きさは東京23区よりも広い<strong>日本一の湖</strong>はどこ？（漢字3文字）
+              </p>
+              ${!appState.quizQ2Solved ? `
+                <div class="flex gap-2 pt-1">
+                  <input id="quiz-q2-input" type="text" placeholder="例：〇〇湖"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300 font-bold text-sm text-center" />
+                  <button onclick="submitDestinationQuiz(2)"
+                    class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                    答える
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else if (stage.missionType === "text") {
+        missionHTML = `
+          <div class="space-y-3">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+            ${!isCompleted ? `
+              <div class="pt-2 space-y-2.5">
+                <input id="mission-text-input" type="text" placeholder="${stage.placeholder}"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border-2 border-amber-400/50 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 text-center font-bold text-base" />
+                <button onclick="submitTextMission(${stage.id})"
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-base shadow-lg hover:brightness-105 active:scale-95 transition">
+                  <i class="fa-solid fa-wand-sparkles mr-1.5"></i>合言葉を送信する！
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (stage.missionType === "gourmet_report") {
+        const rep = appState.dinnerReport;
+        missionHTML = `
+          <div class="space-y-3">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+            ${!isCompleted ? `
+              <div class="pt-2 space-y-3">
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-amber-400/40 space-y-1.5">
+                  <label class="block text-xs font-bold text-amber-300">
+                    ① 一番おいしかった料理
+                  </label>
+                  <input id="gourmet-dish-input" type="text" placeholder="例：特選ステーキ、ガーリックライス など"
+                    class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 text-sm" />
+                </div>
+
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-amber-400/40 space-y-1.5">
+                  <label class="block text-xs font-bold text-amber-300">
+                    ② どんな味だった？
+                  </label>
+                  <textarea id="gourmet-taste-input" rows="2"
+                    placeholder="例：お肉がとってもやわらかくてジューシーで、ほっぺが落ちそうなくらい美味しかった！"
+                    class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 text-sm"></textarea>
+                </div>
+
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-amber-400/40 space-y-1.5">
+                  <label class="block text-xs font-bold text-amber-300">
+                    ③ 星いくつ？（5つ星満点！）
+                  </label>
+                  <select id="gourmet-stars-input"
+                    class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-600 text-yellow-300 font-bold text-sm focus:outline-none focus:border-amber-300">
+                    <option value="★★★★★（星5つ・最高！）">★★★★★（星5つ・最高！）</option>
+                    <option value="★★★★☆（星4つ・とっても美味しい！）">★★★★☆（星4つ・とっても美味しい！）</option>
+                    <option value="★★★☆☆（星3つ・美味しい！）">★★★☆☆（星3つ・美味しい！）</option>
+                  </select>
+                </div>
+
+                <button onclick="submitGourmetReport(${stage.id})"
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-base shadow-lg active:scale-95 transition">
+                  <i class="fa-solid fa-feather-pointed mr-1.5"></i>サンタに食レポを送る！
+                </button>
+              </div>
+            ` : `
+              <div class="bg-slate-950/75 p-4 rounded-xl border border-amber-400/40 text-xs text-amber-100 space-y-2 leading-relaxed">
+                <div class="font-bold text-amber-300 text-sm"><i class="fa-solid fa-utensils mr-1.5"></i>りおちゃんの食レポ記録</div>
+                <div><span class="text-amber-300 font-bold">・一番おいしかった料理：</span>${escapeHTML(rep ? rep.dish : "ごちそうディナー")}</div>
+                <div><span class="text-amber-300 font-bold">・どんな味だった？：</span>「${escapeHTML(rep ? rep.taste : "とっても美味しかった！")}」</div>
+                <div><span class="text-amber-300 font-bold">・評価：</span><span class="text-yellow-300 font-bold">${escapeHTML(rep ? rep.stars : "★★★★★")}</span></div>
+              </div>
+            `}
+          </div>
+        `;
+      } else if (stage.missionType === "choice") {
+        missionHTML = `
+          <div class="space-y-3">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+            ${!isCompleted ? `
+              <div class="space-y-2 pt-1">
+                ${stage.choices.map(c => `
+                  <button onclick="submitChoiceMission(${stage.id}, '${c.id}')"
+                    class="w-full text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-amber-500/20 border border-amber-400/40 hover:border-amber-300 text-sm text-slate-100 font-medium transition active:scale-98">
+                    ${c.text}
+                  </button>
+                `).join("")}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (stage.missionType === "breakfast_mission") {
+        const savedText = appState.breakfastMemory;
+        missionHTML = `
+          <div class="space-y-3">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+            ${!isCompleted ? `
+              <div class="pt-2 space-y-2.5">
+                <textarea id="mission-text-input" rows="2" placeholder="${stage.placeholder}"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border-2 border-amber-400/50 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 text-sm"></textarea>
+                <button onclick="submitBreakfastMission(${stage.id})"
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-base shadow-lg active:scale-95 transition">
+                  <i class="fa-solid fa-paper-plane mr-1.5"></i>朝のレポートを送って最終章へ！
+                </button>
+              </div>
+            ` : `
+              <div class="bg-slate-950/70 p-3.5 rounded-xl border border-amber-400/40 text-xs text-amber-200">
+                <div class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-utensils mr-1"></i>りおちゃんの朝の思い出メモ：</div>
+                「${escapeHTML(savedText || "最高においしかった！")}」
+              </div>
+            `}
+          </div>
+        `;
+      } else if (stage.missionType === "family_interview") {
+        const hasMemories = !!appState.familyMemories;
+        missionHTML = `
+          <div class="space-y-3">
+            <div class="text-sm text-slate-200 leading-relaxed">${stage.questionBody}</div>
+            ${!hasMemories ? `
+              <div class="pt-2 space-y-3">
+                <div class="bg-slate-950/85 p-3.5 rounded-2xl border border-amber-400/40 space-y-1.5">
+                  <label class="flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
+                    <span>🎀</span> りおちゃんの一番楽しかった思い出
+                  </label>
+                  <textarea id="mem-rio-input" rows="2" placeholder="りおちゃんが一番楽しかったことを書こう！"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 text-sm"></textarea>
+                </div>
+
+                <div class="bg-slate-950/85 p-3.5 rounded-2xl border border-sky-400/40 space-y-1.5">
+                  <label class="flex items-center gap-1.5 text-xs font-extrabold text-sky-300">
+                    <span>🎙️</span> りょうくんにインタビュー！一番楽しかった思い出
+                  </label>
+                  <textarea id="mem-ryo-input" rows="2" placeholder="りょうくんに直接聞いて入力しよう！"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300 text-sm"></textarea>
+                </div>
+
+                <div class="bg-slate-950/85 p-3.5 rounded-2xl border border-pink-400/40 space-y-1.5">
+                  <label class="flex items-center gap-1.5 text-xs font-extrabold text-pink-300">
+                    <span>🎙️</span> えりちゃんにインタビュー！一番楽しかった思い出
+                  </label>
+                  <textarea id="mem-eri-input" rows="2" placeholder="えりちゃんに直接聞いて入力しよう！"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-pink-300 text-sm"></textarea>
+                </div>
+
+                <button onclick="submitFamilyInterview()"
+                  class="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-[0_0_20px_rgba(250,204,21,0.5)] active:scale-95 transition">
+                  ✨ 3人の思い出を魔法の本にきざむ！
+                </button>
+              </div>
+            ` : `
+              <div class="bg-emerald-950/60 border border-emerald-400/50 rounded-xl p-3 text-xs text-emerald-200 font-bold text-center">
+                <i class="fa-solid fa-check-circle mr-1"></i>3人それぞれの思い出が下の「サンタクロース認定証」にきざまれました！
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // Final Chapter Certificate (Stage 5)
+      const fam = appState.familyMemories;
+      const finaleCertificateHTML = (stage.id === 5 && fam) ? `
+        <div class="santa-room-card rounded-3xl p-5 sm:p-6 text-center space-y-4 my-4 fade-in relative overflow-hidden">
+          <div class="text-3xl text-yellow-300"><i class="fa-solid fa-crown"></i></div>
+          <div class="text-[11px] tracking-widest text-amber-300 font-bold">OFFICIAL SANTA CLAUS CERTIFICATE</div>
+          <h3 class="font-mincho text-2xl font-extrabold text-yellow-200 leading-snug">
+            サンタクロース認定証
+          </h3>
+          <div class="border-y border-amber-300/40 py-3 space-y-1">
+            <div class="text-xs text-amber-200">特別招待・いつも楽しそうに過ごしている仲良しの3人</div>
+            <div class="font-mincho text-lg sm:text-xl font-bold text-white">
+              りおちゃん・りょうくん・えりちゃん
+            </div>
+            <div class="text-[11px] text-amber-100/90">
+              🎁 道中プレゼントボックス回収：<strong>${appState.openedCheckpointIds.length} / 5個</strong>
+            </div>
+          </div>
+
+          <!-- 3 Independent Memory Cards (Cleanly closed divs) -->
+          <div class="bg-black/50 rounded-2xl p-4 border border-amber-300/50 text-left space-y-2.5">
+            <div class="text-xs font-extrabold text-yellow-300 text-center">
+              📖 3人それぞれの「一番楽しかった思い出」
+            </div>
+            <div class="bg-amber-500/15 border border-amber-300/40 rounded-xl p-2.5 text-xs">
+              <div class="font-bold text-amber-300 mb-0.5">🎀 りおちゃんの思い出：</div>
+              <div class="text-white leading-relaxed">「${escapeHTML(fam.rio)}」</div>
+            </div>
+            <div class="bg-sky-500/15 border border-sky-300/40 rounded-xl p-2.5 text-xs">
+              <div class="font-bold text-sky-300 mb-0.5">✨ りょうくんの思い出：</div>
+              <div class="text-white leading-relaxed">「${escapeHTML(fam.ryo)}」</div>
+            </div>
+            <div class="bg-pink-500/15 border border-pink-300/40 rounded-xl p-2.5 text-xs">
+              <div class="font-bold text-pink-300 mb-0.5">💖 えりちゃんの思い出：</div>
+              <div class="text-white leading-relaxed">「${escapeHTML(fam.eri)}」</div>
+            </div>
+          </div>
+
+          <!-- Dinner Report Summary -->
+          ${appState.dinnerReport ? `
+            <div class="bg-black/45 rounded-2xl p-3.5 border border-rose-400/40 text-left text-xs text-amber-100 space-y-1">
+              <div class="font-bold text-rose-300">🔥 炎のごちそうディナーの食レポ記録：</div>
+              <div>・料理名：<strong>${escapeHTML(appState.dinnerReport.dish)}</strong>（${escapeHTML(appState.dinnerReport.stars)}）</div>
+              <div>・味の感想：「${escapeHTML(appState.dinnerReport.taste)}」</div>
+            </div>
+          ` : ''}
+
+          <!-- Santa's 4 Requests & Promises -->
+          <div class="text-xs text-amber-100 leading-relaxed text-left bg-black/45 p-4 rounded-2xl border border-amber-400/40 space-y-2">
+            <div class="font-bold text-yellow-300 text-center">🎅 サンタクロースからりおちゃんへのお願い 🎅</div>
+            <div class="flex items-start gap-2">
+              <span class="text-amber-300 font-bold">・</span>
+              <span><strong>りょうくん、えりちゃん、りおちゃんで仲良く過ごすこと</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-amber-300 font-bold">・</span>
+              <span><strong>時間を見て行動すること</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-amber-300 font-bold">・</span>
+              <span><strong>言われる前にやること</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-amber-300 font-bold">・</span>
+              <span><strong>この秘密の招待状のことは仲良しの3人とサンタだけの秘密にすること！</strong></span>
+            </div>
+          </div>
+
+          <!-- Pinky Promise Button -> Animated Gold Seal -->
+          <div class="pt-1">
+            ${!appState.promiseSealed ? `
+              <button onclick="sealSantaPromise()"
+                class="w-full py-4 rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-[0_0_25px_rgba(250,204,21,0.75)] active:scale-95 transition">
+                🤙 サンタクロースと指切りしてお約束する！
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <div class="inline-block px-5 py-3 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-amber-500/30 via-yellow-400/30 to-amber-500/30 text-yellow-200 font-mincho font-extrabold text-base shadow-[0_0_25px_rgba(250,204,21,0.7)] animate-stamp">
+                  ★ サンタクロース認定証 正式承認済み ★
+                </div>
+                <p class="text-xs text-emerald-200 font-bold leading-relaxed bg-emerald-950/60 p-3 rounded-xl border border-emerald-400/40">
+                  🎅「3人の笑顔と絆のおかげで、クリスマスの星の光がすっかり元通りになったよ！サンタのお仕事はここまで！ここからの旅も仲良しの3人で思いっきり楽しんでね！メリークリスマス！」
+                </p>
+              </div>
+            `}
+          </div>
+        </div>
+      ` : "";
+
+      // Clear Banner (Stages 0..4)
+      const clearBannerHTML = (isCompleted && stage.id < 5) ? `
+        <div class="bg-emerald-950/80 border-2 border-emerald-400/70 rounded-2xl p-4 mt-4 text-center space-y-2.5 fade-in">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+            <i class="fa-solid fa-circle-check"></i> MISSION CLEAR! 聖なる宝石獲得！
+          </div>
+          <p class="text-sm text-emerald-100 font-medium leading-relaxed">
+            ${stage.clearMessage}
+          </p>
+          <button onclick="goToNextStage(${stage.id + 1})"
+            class="mt-1 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition">
+            次のステップ（${STAGES[stage.id + 1].tabLabel}）へ進む <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      ` : "";
+
+      container.innerHTML = `
+        <div id="active-mission-card" class="card-christmas rounded-3xl p-5 sm:p-6 space-y-4 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+              ${stage.dayLabel}
+            </span>
+          </div>
+
+          <h2 class="font-mincho text-xl sm:text-2xl font-extrabold text-gold-gradient leading-snug">
+            ${stage.title}
+          </h2>
+
+          <div class="bg-slate-950/60 rounded-2xl p-4 border border-amber-400/20 text-sm text-slate-100 leading-relaxed">
+            ${stage.story}
+          </div>
+
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-amber-400/40 space-y-2.5">
+            <div class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-scroll"></i> ${stage.questionTitle}
+            </div>
+            ${missionHTML}
+          </div>
+
+          ${finaleCertificateHTML}
+          ${clearBannerHTML}
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. MISSION SUBMISSION HANDLERS
+    // -----------------------------------------------------------------------
+    function submitDestinationQuiz(qNum) {
+      if (qNum === 1) {
+        const val = (document.getElementById("quiz-q1-input")?.value || "").trim().replace(/\s+/g, "");
+        if (!val) {
+          triggerWrongAnswerReaction("第1問の答えを入力してから「答える」ボタンを押してね！");
+          return;
+        }
+        const validQ1 = ["滋賀県", "滋賀", "しがけん", "しが"];
+        if (validQ1.includes(val)) {
+          appState.quizQ1Solved = true;
+          saveState();
+          triggerSparkles();
+          showToast("✅ 第1問正解！目指す県は「滋賀県」だ！", "fa-check-circle");
+          checkBothDestinationQuizzesSolved();
+        } else {
+          triggerWrongAnswerReaction("おしい！日本地図を思い浮かべてみよう！愛知県から西へ進んでいくと見つかる、大きな湖がある県だよ！");
+        }
+      } else if (qNum === 2) {
+        const val = (document.getElementById("quiz-q2-input")?.value || "").trim().replace(/\s+/g, "");
+        if (!val) {
+          triggerWrongAnswerReaction("第2問の答えを入力してから「答える」ボタンを押してね！");
+          return;
+        }
+        const validQ2 = ["琵琶湖", "びわ湖", "びわこ", "ビワコ"];
+        if (validQ2.includes(val)) {
+          appState.quizQ2Solved = true;
+          saveState();
+          triggerSparkles();
+          showToast("✅ 第2問正解！日本一の「琵琶湖」だ！", "fa-check-circle");
+          checkBothDestinationQuizzesSolved();
+        } else {
+          triggerWrongAnswerReaction("おしい！楽器の『びわ』に形が似ていることから名前がついた、日本最大の湖だよ！");
+        }
+      }
+    }
+
+    function checkBothDestinationQuizzesSolved() {
+      if (appState.quizQ1Solved && appState.quizQ2Solved) {
+        markStageComplete(0);
+      } else {
+        renderActiveStage();
+      }
+    }
+
+    function submitTextMission(stageId) {
+      const stage = STAGES.find(s => s.id === stageId);
+      const inputEl = document.getElementById("mission-text-input");
+      if (!inputEl || !stage) return;
+
+      const val = inputEl.value.trim();
+      if (!val) {
+        triggerWrongAnswerReaction("合言葉を入力してからボタンを押してね！");
+        return;
+      }
+
+      const normalized = val.replace(/\s+/g, "").toLowerCase();
+      const isMatch = stage.validAnswers.some(ans => normalized.includes(ans.toLowerCase()));
+
+      if (isMatch) {
+        markStageComplete(stageId);
+      } else {
+        triggerWrongAnswerReaction();
+      }
+    }
+
+    function submitGourmetReport(stageId) {
+      const dish = (document.getElementById("gourmet-dish-input")?.value || "").trim();
+      const taste = (document.getElementById("gourmet-taste-input")?.value || "").trim();
+      const stars = (document.getElementById("gourmet-stars-input")?.value || "★★★★★（星5つ・最高！）").trim();
+
+      if (!dish || !taste) {
+        triggerWrongAnswerReaction("「一番おいしかった料理」と「どんな味だった？」の両方を書いてからサンタに送ろう！");
+        return;
+      }
+
+      appState.dinnerReport = { dish, taste, stars };
+      syncClientProgressLog("dinner_report", appState.dinnerReport);
+      markStageComplete(stageId);
+    }
+
+    function submitChoiceMission(stageId, choiceId) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      if (stage.validChoice === choiceId) {
+        markStageComplete(stageId);
+      } else {
+        const customWrong = stage.wrongChoiceMessages && stage.wrongChoiceMessages[choiceId];
+        triggerWrongAnswerReaction(customWrong);
+      }
+    }
+
+    function submitBreakfastMission(stageId) {
+      const inputEl = document.getElementById("mission-text-input");
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      if (!val) {
+        triggerWrongAnswerReaction("朝のレポートを入力してからボタンを押してね！");
+        return;
+      }
+      appState.breakfastMemory = val;
+      syncClientProgressLog("breakfast_memory", { breakfastMemory: val });
+      document.body.classList.add("night-illumination-mode");
+      markStageComplete(stageId);
+      setTimeout(() => goToNextStage(5), 900);
+    }
+
+    function submitFamilyInterview() {
+      const rio = (document.getElementById("mem-rio-input")?.value || "").trim();
+      const ryo = (document.getElementById("mem-ryo-input")?.value || "").trim();
+      const eri = (document.getElementById("mem-eri-input")?.value || "").trim();
+
+      if (!rio || !ryo || !eri) {
+        triggerWrongAnswerReaction("りおちゃん・りょうくん・えりちゃんの3人分すべての思い出を入力してね！");
+        return;
+      }
+
+      appState.familyMemories = { rio, ryo, eri };
+      syncClientProgressLog("family_memories", appState.familyMemories);
+      document.body.classList.add("night-illumination-mode");
+      saveState();
+      renderAll();
+      triggerSparkles();
+      showToast("3人の素敵な思い出が認定証にきざまれたよ！", "fa-book-open");
+    }
+
+    function markStageComplete(stageId) {
+      if (!appState.completedStages.includes(stageId)) {
+        appState.completedStages.push(stageId);
+      }
+      saveState();
+      syncClientProgressLog("stage_clear", { clearedStageId: stageId });
+      renderAll();
+      triggerSparkles();
+      const st = STAGES.find(s => s.id === stageId);
+      if (st) showToast(`✨「${st.gemName}」を手に入れたよ！`, "fa-gem");
+    }
+
+    function sealSantaPromise() {
+      appState.promiseSealed = true;
+      if (!appState.completedStages.includes(5)) {
+        appState.completedStages.push(5);
+      }
+      saveState();
+      syncClientProgressLog("promise_sealed", { promiseSealed: true });
+      renderAll();
+      triggerSparkles();
+      setTimeout(triggerSparkles, 450);
+      showToast("🤙 サンタクロースと指切りのお約束完了！", "fa-crown");
+    }
+
+    function triggerWrongAnswerReaction(customMsg) {
+      const card = document.getElementById("active-mission-card");
+      if (card) {
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+      }
+
+      const pick = WRONG_REACTIONS[Math.floor(Math.random() * WRONG_REACTIONS.length)];
+      const emojiEl = document.getElementById("wrong-character-emoji");
+      const titleEl = document.getElementById("wrong-reaction-title");
+      const bodyEl = document.getElementById("wrong-reaction-body");
+      const modalEl = document.getElementById("wrong-answer-modal");
+
+      if (emojiEl) emojiEl.textContent = pick.emoji;
+      if (titleEl) titleEl.textContent = pick.title;
+      if (bodyEl) bodyEl.textContent = customMsg || pick.body;
+      if (modalEl) {
+        modalEl.classList.remove("hidden");
+        modalEl.classList.add("flex");
+      }
+    }
+
+    function closeWrongModal() {
+      const modalEl = document.getElementById("wrong-answer-modal");
+      if (modalEl) {
+        modalEl.classList.add("hidden");
+        modalEl.classList.remove("flex");
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. TOAST & SPARKLE EFFECTS
+    // -----------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, iconClass = "fa-sparkles") {
+      const box = document.getElementById("toast-box");
+      const iconEl = document.getElementById("toast-icon");
+      const msgEl = document.getElementById("toast-message");
+      if (!box || !msgEl) return;
+
+      if (iconEl) iconEl.className = `fa-solid ${iconClass} text-amber-400`;
+      msgEl.textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3200);
+    }
+
+    function triggerSparkles() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 75,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#facc15", "#f472b6", "#34d399", "#ffffff"]
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. BACKGROUND SNOWFALL CANVAS
+    // -----------------------------------------------------------------------
+    function initSnowCanvas() {
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function resizeSnow() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeSnow();
+      window.addEventListener("resize", resizeSnow);
+
+      const particles = Array.from({ length: 65 }, (_, i) => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.1 + Math.random() * 2.4,
+        vy: 0.35 + Math.random() * 0.85,
+        vx: (Math.random() - 0.5) * 0.45,
+        isGold: i % 3 === 0
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(f => {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+
+          ctx.beginPath();
+          ctx.fillStyle = f.isGold ? "rgba(253, 224, 71, 0.55)" : "rgba(255, 255, 255, 0.6)";
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. MASTER RENDER & INIT
+    // -----------------------------------------------------------------------
+    function renderAll() {
+      renderAdminPanel();
+      renderHeaderStatus();
+      renderStageTabs();
+      renderActiveStage();
+    }
+
+    window.addEventListener("load", () => {
+      loadState();
+      initSnowCanvas();
+      startRealGPSWatcher();
+      startRemoteSyncPolling();
+
+      if (!appState.prologueDone) {
+        showChristmasCoverScreen();
+      } else {
+        const cover = document.getElementById("christmas-cover-screen");
+        const overlay = document.getElementById("opening-overlay");
+        if (cover) {
+          cover.classList.add("hidden");
+          cover.classList.remove("flex");
+        }
+        if (overlay) {
+          overlay.classList.add("hidden");
+          overlay.classList.remove("flex");
+        }
+        showMainAppWrapper();
+        renderAll();
+      }
+
+      setInterval(() => {
+        if (appState.prologueDone) {
+          renderStageTabs();
+          if (appState.activeStageId === 1) {
+            const st1 = STAGES[1];
+            const lock = checkStageLockStatus(st1);
+            if (lock.unlocked && document.getElementById("three-santa-container")) {
+              renderAll();
+            }
+          }
+        }
+      }, 15000);
+    });
+  </script>
+</body>
+</html>
